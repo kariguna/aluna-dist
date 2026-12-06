@@ -32,7 +32,31 @@ familias**, y cada familia tiene su id dorado en los tests.
 
 ## 2. Lo siguiente, en orden
 
-### 2.1 Catálogo de modelos partidos (el más rentable)
+**La velocidad es el primer criterio.** Un motor que coincide con llama.cpp pero tarda varias veces
+más no sirve para conversar; el resto se ordena por dependencia y por tarea completa.
+
+### 2.1 Rendimiento: cerrar la brecha con llama.cpp (primero)
+
+Punto de partida medido: OLMoE en **28-29 ms/token** frente a 18,7 de llama.cpp en CPU (≈1,5×);
+gpt-oss-20b en **235-237** frente a 52 (≈4,5×); y cuando el modelo no cabe en memoria, manda el
+disco. Objetivo de la fase: **≤2×** en los modelos que caben en RAM y una mejora medida en los que
+leen del disco.
+
+En este orden:
+
+1. **Kernels cuantizados completos** (Q4_K, Q5_K, Q6_K, MXFP4) en las rutas que todavía pasan por
+   `f32`, con el equipo de hilos que ya existe.
+2. **Lote por bloques** en todas las familias: la densa del prompt y la cabeza de salida sin
+   materializar `f32`, leyendo cada experto una vez para todos los tokens del prompt.
+3. **Menos repartos por token**: el equipo persistente ya quitó los 65 arranques; medir los que
+   quedan en la cabeza y en el lote.
+4. **Prefill y disco**: el almacén reordenado y el catálogo de partidos (2.2) para leer menos bytes
+   por token cuando el pool no cabe.
+
+**Cómo se sabe que está:** misma continuación token a token y una tabla A/B **intercalada** en el
+laboratorio. El objetivo publicado es ≤2× llama.cpp en CPU en OLMoE y gpt-oss-20b.
+
+### 2.2 Catálogo de modelos partidos
 
 El lector ya recorre un `.gguf` partido en N trozos y el índice ya dice en qué trozo vive cada
 experto. Lo que falta es la mitad del catálogo:
@@ -43,13 +67,14 @@ experto. Lo que falta es la mitad del catálogo:
 - `Descarga` lanza un `curl` por fichero; necesita N ficheros con una sola barra y una fracción
   calculada sobre la suma.
 
-**Por qué primero:** convierte «no cabe por tamaño» en «no cabe por RAM», que es la única restricción
-que debería haber. Desbloquea todos los MoE de 100 B o más.
+**Por qué ahora:** convierte «no cabe por tamaño» en «no cabe por RAM», que es la única restricción
+que debería haber. Desbloquea todos los MoE de 100 B o más y es parte del rendimiento: sin partir,
+el modelo no entra ni leyendo del disco.
 
 **Cómo se sabe que está:** `llama-gguf-split` sobre un `.gguf` ya en disco, y la misma continuación
 y la misma carga útil que el entero.
 
-### 2.2 Las familias que faltan: DeepSeek-V4/V4.1 antes que Kimi
+### 2.3 Las familias que faltan: DeepSeek-V4/V4.1 antes que Kimi
 
 | Orden | Familia | Por qué ahí |
 |---|---|---|
@@ -63,24 +88,50 @@ primera línea hay que montar un testigo a escala pequeña: un modelo *tiny* con
 comparado contra él. Con pesos aleatorios la salida es basura, pero **basura determinista**: si el
 grafo está bien, es la misma basura.
 
-### 2.3 Herramientas: del registro a la pantalla
+### 2.4 Herramientas y plugins
 
-El daemon ya ejecuta (`listar`, `leer_fichero`, `buscar`, `escribir_fichero`, `aplicar_parche`,
-`crear_carpeta`), con jaula y política. Lo que falta, en fases:
+El arnés ya ejecuta seis herramientas, pero el producto no las usa: la web declara tres, nadie
+cambia la política, la aprobación no se pinta y el acta no se guarda. **Cerrar eso es bloqueante**:
+cada herramienta nueva sin ese sustrato es un privilegio que nadie puede ver ni retirar.
 
-1. **El arnés visible y el catálogo de plugins** (bloqueante): ver qué herramientas hay, cuáles
-   están declaradas y qué sabe el modelo de ellas.
-2. **El laboratorio de la base**: cuatro vistas del turno y de la base, sin escribir SQL.
-3. **Ficheros completos**: leer por tramos, escribir, parchear con verificación.
-4. **Preguntar y verificar**: la pantalla que aprueba, con plazo y con el resultado a la vista.
-5. **Ejecutar con jaula**: procesos, con límites y sin red por defecto.
-6. **El equipo y la red, con lista blanca**: lo último, porque es lo que más superficie abre.
-7. **Presupuesto medido y presets**: cuánto cuesta cada herramienta en tokens y en tiempo.
+**El modelo: toda herramienta es un plugin** con manifiesto (`id`, familia, nivel, `requiere`,
+`por_defecto`, `peligro`, `toca`), estado por espacio e interruptor. Se declara solo lo encendido
+—5-8 por turno, que es lo que un modelo local maneja— y el daemon genera el preámbulo con lo que
+hay. Apagar no es denegar: lo apagado no se declara y su nombre no existe al ejecutar.
 
-**Por qué en ese orden:** sin el arnés visible no se puede depurar una herramienta, y sin la
-pantalla de aprobación no se puede usar `preguntar` con una persona delante.
+**Fase 0, bloqueante**
 
-### 2.4 GPU: kernels primero, backend después
+- Pintar `herramienta_pedida`, `herramienta_resultado` y `herramienta_fin` en el chat.
+- Diálogo de aprobación con plazo visible y selector de política por espacio.
+- Declarar las seis desde el catálogo, no desde el HTML.
+- Acta de llamadas en SQLite, con la primera migración del esquema y copia previa.
+- Manifiesto y `catalogo()`; estado en `plugins`; panel «Herramientas · plugins» con familias,
+  presets, coste en tokens y el botón de activar cuando el turno pide algo apagado.
+
+**Se cierra cuando:** una llamada aprobada y otra denegada quedan las dos en el acta; apagar una
+herramienta la quita del prompt y una llamada inventada contesta «no existe»; el preámbulo aparece
+en las tres plantillas y su coste se cuenta.
+
+**Después, por dependencia y por tarea completa:**
+
+1. **Ficheros completos:** `estado_fichero`, `listar_arbol`, `mover`, `copiar`, `borrar_fichero` y
+   `borrar_carpeta` (con recibo y cuarentena; borrar es la única operación irreversible).
+2. **`preguntar` y `ejecutar_verificador`:** desambiguar con una persona y disparar el comando que
+   ya fijó el encargo, sin argumentos libres.
+3. **`ejecutar` con jaula:** allowlist de programas, `argv` sin shell, `env_clear`, Job Object y
+   timeout que mata el árbol. Es el sustrato de las dos fases siguientes.
+4. **Equipo:** `app_instalada`, `listar_apps` y `proponer_instalacion` (winget tras aprobación,
+   nunca en silencio).
+5. **Red:** `leer_url` y `descargar` con `Nivel::Red`, allowlist de hosts y el contenido tratado
+   como dato; `buscar_web` solo con proveedor decidido.
+6. **Otros espacios:** concesión que caduca y se revoca, no una excepción en la jaula.
+7. **Presupuesto medido y presets:** tokens por herramienta con `contar` y límite por ventana; MCP
+   se evalúa después, no antes.
+
+Cada fase se cierra con un encargo real terminado (reorganizar una carpeta, correr `git status`,
+leer una URL permitida), no con una herramienta compilada.
+
+### 2.5 GPU: kernels primero, backend después
 
 La decisión está tomada y medida ([`07-rendimiento.md`](07-rendimiento.md#5-la-gpu-lo-que-se-gana-y-lo-que-no)):
 
@@ -92,7 +143,7 @@ La decisión está tomada y medida ([`07-rendimiento.md`](07-rendimiento.md#5-la
 **Lo que no se hará:** mover el pool de gpt-oss-120b a la VRAM. Con 8 GB caben el 14 % y el techo es
 el 13,2 % del tiempo. No es la palanca.
 
-### 2.5 Distribución
+### 2.6 Distribución
 
 - **Instalador** (Inno Setup, por usuario, sin UAC) cuando haya versión estable. Hoy el ZIP es
   deliberado: el programa es una carpeta y los datos son del usuario.
@@ -101,12 +152,12 @@ el 13,2 % del tiempo. No es la palanca.
   API de GitHub desde el binario: un token dentro de un `.exe` es un secreto regalado.
 - **`winget`** y catálogos públicos: solo con repositorio público y versión estable.
 
-### 2.6 Usabilidad y documentación
+### 2.7 Usabilidad y documentación
 
 - **La prueba con alguien que no sepa del tema.** Las órdenes ya están escritas sin siglas y `aluna
   ayuda` explica qué es un token; falta que una persona que no programa lo use y diga qué no
   entiende. Es la deuda más vieja del proyecto.
-- **Pantallas de aprobación de herramientas** (2.3.4).
+- **Pantallas de aprobación de herramientas** (2.4).
 - **Un recorrido guiado** de la web para la primera vez (el modo ayuda ya tiene un recorrido de 60 s).
 
 ---
@@ -131,17 +182,19 @@ el 13,2 % del tiempo. No es la palanca.
 
 No es una promesa de fechas; es el criterio.
 
-1. **Catálogo de modelos partidos** (2.1): un modelo de 100 B+ descargable y abrible sin tocar
+1. **Rendimiento**: ≤2× llama.cpp en CPU en los modelos que caben en RAM, y una mejora medida en los
+   que leen del disco. Es el primer criterio, no el último.
+2. **Catálogo de modelos partidos** (2.2): un modelo de 100 B+ descargable y abrible sin tocar
    nada a mano.
-2. **Herramientas usables**: pantalla de aprobación, resultado a la vista y presupuesto medido.
-3. **Un paquete firmado** y una actualización que no dé miedo.
-4. **Una prueba con usuarios reales** que no sepan del tema, con los arreglos hechos.
-5. **Cero regresiones** en los siete ids dorados y en las pruebas de perplejidad.
+3. **Herramientas usables** (2.4): plugins con manifiesto e interruptor, pantalla de aprobación,
+   resultado a la vista y presupuesto medido.
+4. **Un paquete firmado** y una actualización que no dé miedo.
+5. **Una prueba con usuarios reales** que no sepan del tema, con los arreglos hechos.
+6. **Cero regresiones** en los siete ids dorados y en las pruebas de perplejidad.
 
-La velocidad **no** es criterio de 1.0. Es criterio de 1.x: primero que sea correcto y usable;
-después, que sea rápido.
-
----
+La velocidad **sí** es criterio de 1.0 y se prioriza: sin ella el motor es una demostración, no una
+herramienta. Lo que no se negocia es la corrección: cada optimización conserva la comparación token
+a token y su medida A/B intercalada.
 
 ## 5. Riesgos, por orden de probabilidad
 

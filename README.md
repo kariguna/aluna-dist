@@ -16,7 +16,8 @@ equipo: no hay cuenta, no hay nube y no hay telemetría.
 
 > **Lo que se ha demostrado:** que un modelo de 120.000 millones de parámetros (60 GB) se puede
 > ejecutar en un portátil con 32 GB de RAM a partir de un `.gguf`, con la misma salida que
-> llama.cpp. **Lo que no se ha demostrado:** que sea rápido. Hoy es más lento, y más abajo está por qué.
+**Lo que falta:** ser rápido. Hoy es más lento que llama.cpp y mejorarlo es el primer punto
+del roadmap.
 
 > **El nombre.** *Aluna* es una palabra **kogui**: el pensamiento, el lugar donde todo existe antes
 > de tomar forma. Se toma prestada con respeto y sin ningún vínculo con el pueblo que la usa.
@@ -179,14 +180,18 @@ que no ofrecerla. Las reglas de cada familia y cómo se validaron están en
 El roadmap detallado —lo hecho, lo siguiente en orden, lo descartado y el criterio para llamarlo
 1.0— está en [`docs/08-roadmap.md`](docs/08-roadmap.md). En corto, lo que queda:
 
-1. Catálogo de modelos partidos (un modelo de 100 B+ descargable sin tocar nada a mano).
-2. Las familias que faltan: DeepSeek-V4/V4.1, Kimi y Qwen4, con un testigo a escala pequeña antes
+1. **Rendimiento**, primero: kernels cuantizados completos, lote por bloques y menos repartos por
+   token. Objetivo ≤2× llama.cpp en CPU en los modelos que caben en RAM.
+2. Catálogo de modelos partidos (un modelo de 100 B+ descargable sin tocar nada a mano).
+3. Herramientas como plugins: cerrar el arnés (declarar las seis, aprobación, acta) y después el
+   catálogo: ficheros completos, preguntar/verificar, ejecutar con jaula, equipo, red y espacios.
+4. Las familias que faltan: DeepSeek-V4/V4.1, Kimi y Qwen4, con un testigo a escala pequeña antes
    de escribir la primera línea.
-3. La pantalla de aprobación de herramientas.
-4. GPU en el orden correcto: kernels cuantizados en CPU, backend y, al final, VRAM.
-5. Instalador, firma y actualización automática.
+5. GPU en el orden correcto: kernels cuantizados en CPU, backend y, al final, VRAM.
+6. Instalador, firma y actualización automática.
 
-La velocidad **no** es criterio de 1.0; es criterio de 1.x.
+La velocidad **sí** es criterio de 1.0 y se prioriza; sin ella el motor es una demostración. La
+corrección no se negocia: cada optimización conserva la comparación token a token.
 
 ---
 
