@@ -1,0 +1,7 @@
+# Modelos descargados: nunca se versionan
+*.gguf
+models/
+
+# Restos de compilación locales
+target/
+*.log

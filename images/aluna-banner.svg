@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+  <style>
+    .hero-title { fill: #09090B; }
+    .hero-sub { fill: #71717A; }
+    @media (prefers-color-scheme: dark) {
+      .hero-title { fill: #FAFAFA; }
+      .hero-sub { fill: #A1A1AA; }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="selvaTransGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#A7F3D0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Isotipo Selva Nocturna -->
+  <g fill="none" stroke="url(#selvaTransGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="75,30 115,70 75,110 35,70" />
+    <line x1="55" y1="50" x2="66" y2="61" />
+    <line x1="84" y1="79" x2="95" y2="90" />
+    <line x1="95" y1="50" x2="84" y2="61" />
+    <line x1="66" y1="79" x2="55" y2="90" />
+  </g>
+  <circle cx="75" cy="70" r="8" fill="none" stroke="#34D399" stroke-width="3.5" />
+
+  <!-- Tipografía "aluna" -->
+  <text x="145" y="88" fill="#10B981" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, sans-serif" font-size="62" font-weight="700" letter-spacing="5">
+    aluna
+  </text>
+
+  <!-- Subtítulo técnico -->
+  <text x="235" y="120" text-anchor="middle" class="hero-sub" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" letter-spacing="1.5">
+    LOCAL LLM RUNTIME
+  </text>
+
+</svg>
