@@ -10,8 +10,9 @@ Aluna se usa desde el navegador. La web se sirve desde el propio programa en
 | **Modelos** | `/modelos` | buscar en Hugging Face, descargar, borrar y elegir carpeta |
 | **Texto** | `/texto` | escribir un documento con el modelo, con versiones y fuentes |
 
-La consola de terminal sigue existiendo (`aluna-interfaces.exe --consola`), pero el desarrollo se ha
-movido a la web: es la interfaz que se mantiene y la que se documenta aquí.
+La consola de terminal que había en la rc1 **se retiró**: `--consola` solo contesta que está
+descontinuada. La web es la única interfaz y la que se documenta aquí. El motor sí se puede usar
+suelto, sin la web; está al final de este manual (§11).
 
 ---
 
@@ -263,3 +264,26 @@ política se ve y se cambia en el laboratorio.
 - No hay ramas en la conversación: editar un turno descarta lo posterior.
 - No hay temas claro/oscuro: la web es oscura, y es una decisión de diseño.
 - No hay idiomas: la interfaz está en español.
+
+---
+
+## 11. El motor sin la web
+
+La web es la interfaz, pero el motor es un programa aparte y se puede usar solo. Sirve para medir y
+para comprobar una salida; la conversación con historial, espacios y herramientas es de la web.
+
+```bash
+# Una generación suelta, del .gguf
+aluna-motor.exe modelo.gguf --texto "The capital of France is" --generar 8
+
+# Por el almacén de expertos, con su caché de 8 GiB (el camino más rápido del 120b)
+aluna-motor.exe modelo.gguf --almacen expertos-contiguos.bin \
+    --cache-expertos-mb 8192 --texto "The capital of France is" --generar 32 --perfilar
+
+# En modo servidor: escucha en un puerto y la web se conecta a él
+aluna-motor.exe --tcp 127.0.0.1:8098
+```
+
+En el fichero de configuración, el almacén se fija en `[motor] almacen` y la web lo usa al abrir el
+modelo. La caché de expertos (`--cache-expertos-mb`, en MiB) todavía solo se enciende arrancando el
+motor a mano. `--perfilar` enseña el mismo perfil por fases que el laboratorio.

@@ -15,7 +15,6 @@ según el modelo que elijas y lo rápido que vaya tu conexión.
 | Memoria | 16 GB para modelos pequeños; **32 GB** para gpt-oss-120b con holgura |
 | Disco | El tamaño del modelo, y un SSD ayuda mucho. gpt-oss-120b son 60 GB |
 | Red | Solo para descargar modelos. `curl.exe` viene con Windows (System32) |
-| Terminal | Windows Terminal, si vas a abrir la consola. El `conhost` antiguo pinta mal los colores |
 
 Aluna **no** pide permisos de administrador, **no** escribe en el registro de Windows y **no**
 instala servicios. Es una carpeta que se abre.
@@ -35,7 +34,7 @@ Dentro encontrarás:
 
 ```
 aluna-interfaces.exe   la web (empieza por aquí)
-aluna-motor.exe        el motor; lo arranca la consola sola
+aluna-motor.exe        el motor; lo arranca la web sola
 aluna.exe              diagnóstico: qué puede este equipo, qué hay en un .gguf
 aluna-config.cfg       la configuración
 LEEME.txt              instalación, rutas y problemas
@@ -129,8 +128,6 @@ propósito: un ajuste que no se aplica y no avisa hace perder una tarde.
 | Clave | De serie | Qué hace |
 |---|---|---|
 | `[interfaces] web` | `127.0.0.1:8090` | Dirección de la web |
-| `[interfaces] consola` | `127.0.0.1:8091` | TCP interno de la consola |
-| `[interfaces] abrir_consola` | `no` | Abrir también la TUI (igual que `--consola`) |
 | `[motor] puerto` | `8098` | Puerto del motor. Fijo: dos motores no caben en la RAM |
 | `[motor] cache_mib` | `0` | RAM de la caché de expertos en MiB. `0` = que la calcule el motor |
 | `[motor] hilos` | `0` | Hilos para multiplicar. `0` = todos |
@@ -143,8 +140,8 @@ propósito: un ajuste que no se aplica y no avisa hace perder una tarde.
 | `[rutas] modelos` | vacío | Carpetas separadas por `;` |
 | `[rutas] base_datos` | vacío | SQLite del chat; vacío = `%APPDATA%\aluna\aluna.db` |
 
-La línea de órdenes manda sobre el fichero: `--web`, `--consola`, `--motor`, `--dir`, `--cache`,
-`--modelo`, `--plantilla`, `--generar`. Y una variable de entorno puesta a mano
+La línea de órdenes manda sobre el fichero: `--web`, `--motor`, `--dir`, `--cache`, `--modelo`,
+`--plantilla`, `--generar`. Y una variable de entorno puesta a mano
 (`ALUNA_MODELOS`, `ALUNA_DB`, `ALUNA_ESPACIO`, `ALUNA_HILOS`) manda sobre las dos.
 
 > **Rendimiento:** no toques `prefetch`, `sin_int8`, `sin_bloques` ni `mxfp4_int8` para «acelerar».
@@ -173,8 +170,8 @@ Nada de eso se borra al «desinstalar», porque no hay instalador que lo sepa. E
 
 - **Cerrar la web:** `Ctrl+C` en la ventana del terminal, o cerrar la ventana.
 - **El motor puede seguir vivo** con el modelo cargado (es lo que permite reabrir la web sin
-  volver a cargarlo). Para apagarlo: `:apagar` en la consola, o Administrador de tareas →
-  `aluna-motor.exe` → Finalizar tarea.
+  volver a cargarlo). Para apagarlo: Administrador de tareas → `aluna-motor.exe` → Finalizar
+  tarea.
 - **Desinstalar:** cierra todo y borra la carpeta del programa. Nada más.
 - **Borrar también el historial:** borra `%APPDATA%\aluna`. Los modelos no se tocan.
 
@@ -187,12 +184,11 @@ Nada de eso se borra al «desinstalar», porque no hay instalador que lo sepa. E
 | «Windows protegió tu PC» | Más información → Ejecutar de todas formas. Es un binario sin firma |
 | Antivirus lo marca | Exclusión de la carpeta. Un `.exe` nuevo, sin firma, que lanza un hijo y abre un puerto local dispara heurísticas |
 | «Acceso denegado (os error 5)» al actualizar | Cierra la web **y** el motor antes de reemplazar los `.exe` |
-| Los puertos están ocupados | Cambia `web`/`consola` en el `.cfg`, o arranca con `--web 127.0.0.1:8190 --consola 127.0.0.1:8191` |
+| Los puertos están ocupados | Cambia `web` en el `.cfg`, o arranca con `--web 127.0.0.1:8190` |
 | «línea N» con una ruta | Hay una clave mal escrita o un valor que no vale. El mensaje dice la línea |
 | No veo mis modelos | Añade la carpeta en `/modelos` → Carpetas de modelos. Se guarda en `carpetas.txt` |
 | Va lentísimo | Es el disco. Mira el laboratorio: si «leer y descuantizar expertos» es el 70-80 %, es lo esperado |
-| La consola se ve rara | Usa Windows Terminal |
-| ¿Qué versión tengo? | `aluna-interfaces.exe --version`, o la cabecera de la consola: `v0.1.0 · <commit>` |
+| ¿Qué versión tengo? | `aluna-interfaces.exe --version`: dice la versión y el commit, `v0.1.0-rc2 · <commit>` |
 | «no encuentro aluna-motor.exe» | Los tres `.exe` tienen que estar en la **misma** carpeta |
 
 Si nada de esto lo resuelve, abre un *issue* con: la versión (`--version`), el modelo, el tamaño de

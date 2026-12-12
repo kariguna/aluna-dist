@@ -3,9 +3,8 @@
 Esta carpeta es la **puerta pública** de Aluna. Explica qué es, cómo se instala, cómo se usa, cómo
 está hecho por dentro y qué falta, sin dar por sabido nada de modelos de lenguaje.
 
-Estos documentos son la **puerta pública** del proyecto. El diario de ingeniería —las medidas
-crudas, los intentos que no funcionaron y las trampas que costaron una corrida— no se distribuye:
-es material de trabajo.
+Los documentos de ingeniería —las medidas crudas, los intentos que no funcionaron y las trampas
+que costaron una corrida— no se distribuyen: son material de trabajo del proyecto.
 
 ---
 

@@ -6,18 +6,19 @@ versionado y permite comprobar el `sha256` sin salir del árbol.
 
 | Versión | Fecha | Fichero | SHA-256 |
 |---|---|---|---|
+| `v0.1.0-rc2` | 12/12/2026 | [`aluna-0.1.0-rc2-win-x64.zip`](v0.1.0-rc2/aluna-0.1.0-rc2-win-x64.zip) | en `aluna-0.1.0-rc2-win-x64.zip.sha256` |
 | `v0.1.0-rc1` | 6/12/2026 | [`aluna-0.1.0-rc1-win-x64.zip`](v0.1.0-rc1/aluna-0.1.0-rc1-win-x64.zip) | en `aluna-0.1.0-rc1-win-x64.zip.sha256` |
 
 ## Comprobar la descarga
 
 ```bash
-sha256sum -c aluna-0.1.0-rc1-win-x64.zip.sha256
+sha256sum -c aluna-0.1.0-rc2-win-x64.zip.sha256
 ```
 
 En Windows, con PowerShell:
 
 ```powershell
-Get-FileHash .\aluna-0.1.0-rc1-win-x64.zip -Algorithm SHA256
+Get-FileHash .\aluna-0.1.0-rc2-win-x64.zip -Algorithm SHA256
 ```
 
 El `SHA256SUMS.txt` que va **dentro** del paquete cubre los ficheros que contiene, no el ZIP.

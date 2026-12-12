@@ -72,9 +72,9 @@ flowchart TB
 | `aluna-sesiones` | lib | SQLite del chat: espacios, sesiones y mensajes. `rusqlite` con `bundled` |
 | `aluna-modelos` | lib | Catálogo, búsqueda en Hugging Face y descarga. Sin interfaz |
 | `aluna-config` | lib | El `.cfg`: claves, valores y error con número de línea |
-| `aluna-consola` | lib | La TUI con `ratatui`: chat, espacio, sesiones y laboratorio |
+| `aluna-consola` | lib | La TUI con `ratatui`, descontinuada: el código se conserva y no se compila |
 | `aluna-daemon` | lib | El proceso de fondo: motor, base, carpetas, descargas y web |
-| `aluna-interfaces` | bin | `aluna-interfaces.exe`: arranca el daemon y, con `--consola`, la TUI |
+| `aluna-interfaces` | bin | `aluna-interfaces.exe`: arranca el daemon y sirve la web |
 | `aluna-cli` | bin | `aluna.exe`: sondeo, ficha de un `.gguf`, ayuda y órdenes sueltas |
 
 Dos decisiones de dependencias que se ven en la tabla:
@@ -95,7 +95,7 @@ aluna-interfaces.exe   ← lo que abres (web + TUI)
       │        │
       │        └── aluna-motor.exe   (el proceso que carga el modelo)
       │
-      └── aluna-consola   (solo con --consola, misma API)
+      └── aluna-consola   (descontinuada: fuera del paquete, no se compila)
 ```
 
 - **El motor va en su propio proceso.** Un modelo de 60 GB tarda minutos en cargarse y ocupa toda
@@ -244,7 +244,7 @@ En el repositorio de desarrollo:
 
 | Instrumento | Qué fija |
 |---|---|
-| `cargo test --workspace` | **584 pruebas.** Tipos, descuantización bloque a bloque, índice, protocolo, rutas HTTP, plantillas y capas |
+| `cargo test --workspace` | **503 pruebas, 32 de ellas pesadas.** Tipos, descuantización bloque a bloque, índice, protocolo, rutas HTTP, plantillas y capas |
 | Pruebas `#[ignore]` | Las pesadas: prefill agrupado contra token a token, perplejidad, comparaciones de familia. Se corren a mano en release |
 | El oráculo (`aluna-oraculo`) | Descuantizar y comparar con el valor original; si pasa de medio paso, fallo |
 | El testigo | llama.cpp con el mismo fichero y los mismos ids: mismos tokens o la misma perplejidad (la diferencia es del arnés) |

@@ -163,7 +163,7 @@ hay matriz `f32` que guardar.
 
 Medido en OLMoE: la fase de multiplicar pasa de **434 a 29 ms/token**. Y como no hay matriz que
 guardar, la caché de expertos de gpt-oss deja de llenarse: no hay nada que cachear. Eso explica
-que la consola diga «sin accesos» en vez de un 0 % engañoso.
+que el laboratorio diga «sin accesos» en vez de un 0 % engañoso.
 
 El camino tiene dos variantes y las dos se miden:
 
@@ -206,10 +206,10 @@ Si el router pide siempre los mismos expertos, guardarlos en memoria ahorra lect
 cero**. No es un fallo. Un token necesita tantos expertos que la caché se llena y se vacía antes
 del token siguiente; el «conjunto de trabajo» es mayor que la caché.
 
-Se calcula y se avisa. Con gpt-oss-120b el pool son 57 GiB y por token se leen 6,3 GB: con 25 GiB
-de memoria no hay forma de leer menos sin más memoria o una GPU. Con Qwen3.6 el conjunto de trabajo
-son 3.840 MiB y la caché de 256 MiB acierta cero. La caché no es una varita: es una cuenta que se
-puede hacer antes de comprar RAM.
+Se calcula y se avisa. Con gpt-oss-120b el pool son 57 GiB y por token se leen **1,9 GB** de
+expertos: con 25 GiB de memoria no hay forma de leer menos sin más memoria, un disco más rápido o
+una GPU. Con Qwen3.6 el conjunto de trabajo son 3.840 MiB y la caché de 256 MiB acierta cero. La
+caché no es una varita: es una cuenta que se puede hacer antes de comprar RAM.
 
 ---
 

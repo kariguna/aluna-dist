@@ -1,8 +1,9 @@
 # Rendimiento
 
-> **La frase que hay que llevarse:** Aluna ejecuta modelos que no caben, y lo hace **más despacio
-> que llama.cpp**. No es una promesa de velocidad: es una medida, con la causa localizada y el
-> camino para mejorarla escrito.
+> **La frase que hay que llevarse:** Aluna ejecuta modelos que no caben y, en casi todo, lo hace
+> **más despacio que llama.cpp**. En el modelo de 120b con su almacén de expertos ya va **por
+> delante** en este equipo: 0,46 s por token frente a 0,50 del testigo. Cada cifra está medida, con
+> la causa localizada y el camino para mejorarla escrito.
 
 Todas las cifras de este documento se midieron en el equipo de desarrollo, con el binario de
 release, sobre los ficheros que se indican. No son una comparación limpia entre modelos: cambian
@@ -28,10 +29,12 @@ planes bonitos y falsos. Por eso `aluna-probe` mide en **tu** equipo, y el plani
 coste de lectura **sobre el fichero concreto**, con el patrón real (lecturas dispersas, no
 secuenciales).
 
-La VRAM se añadió después, con una regla: **la capacidad se mide, la velocidad no se toca** (no hay
-backend de GPU). El campo de velocidad se quedó vacío a propósito, en vez de rellenarlo con los
-384 GB/s de la ficha. Después se midió por otra vía: **336 GB/s** de dispositivo a dispositivo, el
-87 % del techo nominal y **4,6× la RAM**.
+La VRAM se añadió con una regla: **la capacidad se mide, la velocidad no se promete**. El campo de
+velocidad se quedó vacío a propósito, en vez de rellenarlo con los 384 GB/s de la ficha; después se
+midió por otra vía: **336 GB/s** de dispositivo a dispositivo, el 87 % del techo nominal y **4,6× la
+RAM**. La tarjeta se usa hoy de forma **experimental y opcional** (`ALUNA_GPU=1`): la última capa
+de OLMoE se calcula en ella y el token baja un 7 %, con los mismos resultados. El resto sigue en el
+procesador.
 
 ---
 
@@ -46,9 +49,11 @@ backend de GPU). El campo de velocidad se quedó vacío a propósito, en vez de 
 | Qwen3.6-35B-A3B Q4_K_M | 21 GB | 522 en frío · 321 en caliente | 119 ms/token | 5,4 s |
 | Mixtral-8x7B Q4_K_M | 26,5 GB | 1,29-1,36 s/token | 144 ms/token | — |
 | GLM-4.5-Air IQ1_M | 35 GB | 1,54 s/token | 344 ms/token | 1,4 s |
-| gpt-oss-120b MXFP4 | 60 GB | **837 ms/token**¹ | 239 ms/token | — |
+| gpt-oss-120b MXFP4 | 60 GB | **0,46-0,86 s/token**¹ | 239 ms/token | — |
 
-¹ Con el **almacén reordenado** (expertos contiguos). Sin él, 1,9-2,4 s/token en prompts largos.
+¹ Con el **almacén de expertos**: 0,86 s sin caché y **0,46 s con 8 GiB de caché de expertos**
+(`--cache-expertos-mb 8192`, acierta el 41 %). Por el `.gguf`, sin almacén, 0,58 s. El testigo
+llama.cpp hace 0,50 s con el mismo fichero en este equipo.
 
 Dos cosas que sorprenden y tienen explicación:
 
@@ -77,6 +82,10 @@ Con gpt-oss-120b, un prompt de 1.186 tokens y caché de 256 MiB, **por token de 
 Con gpt-oss-20b (sin la pared del disco) el reparto es otro: **expertos 57 %**, cabeza de salida
 19 % (2,3 GB de `f32` por token, 62,6 ms), q/k/v 11 %, salida 9 %.
 
+En la decodificación del 120b, con la copia de los expertos ya fuera del camino, el reparto queda en
+**traer y descuantizar expertos 74 %**, multiplicar 11 %, proyecciones 10 % y cabeza y atención 5 %.
+El kernel ya no es la pared: manda el disco.
+
 **La conclusión práctica:** el cuello de botella es leer y descuantizar expertos. Repartir el
 trabajo entre más hilos no ayuda: el equipo ya mueve memoria a su velocidad máxima. Solo se arregla
 moviendo menos bytes —más memoria, una caché que acierte o una GPU—.
@@ -98,6 +107,7 @@ Comparación directa con el mismo fichero:
 | OLMoE, prefill | — | 443 tok/s | 668 tok/s |
 | gpt-oss-20b, decodificación | 235-237 ms/token | **52 ms/token** | — |
 | gpt-oss-20b, prompt de 180 tokens | 154-165 ms/token | **10 ms/token** | — |
+| gpt-oss-120b, decodificación con almacén | **0,46-0,86 s/token** | 0,50 s (con `mmap`) · 0,93 (sin él) | — |
 | Mixtral 8x7B, decodificación | 1,29-1,36 s/token | **847 ms/token** | — |
 | GLM-4.5-Air, decodificación | 1,54 s/token | **~1,1 s/token** | — |
 
@@ -108,12 +118,13 @@ La causa está medida y es la misma en todos:
    multiplicación de la fila sigue en `f32` salvo en los tipos con kernel `int8`.
 2. **Se multiplica en `f32`** salvo en los tipos con kernel `int8`. El reparto por hilos ya existe
    (equipo persistente, `--hilos`), pero no borra el coste de mover ocho veces más bytes.
-3. **No se usa la GPU**, donde llama.cpp gana 4,9× en OLMoE.
+3. **La GPU apenas se usa**: solo la última capa de OLMoE, y hay que pedirla con `ALUNA_GPU=1`. Con
+   backend completo, llama.cpp gana 4,9× en OLMoE.
 
 Lo que Aluna hace distinto —índice por experto, lectura directa, almacén reordenado, multiplicación
-desde bloques, plan medido— no compensa hoy esa diferencia. La paridad con llama.cpp es de
-**resultado**, no de velocidad. Es una decisión consciente: primero se demuestra que el cálculo es
-correcto y se mide; después se optimiza sin cambiar la aritmética.
+desde bloques, plan medido— no compensa hoy esa diferencia salvo en el modelo grande, donde el
+almacén con su caché ya gana al testigo. La paridad con llama.cpp es de **resultado**, no de
+velocidad, y la velocidad se gana sin cambiar la aritmética.
 
 ---
 
@@ -133,6 +144,13 @@ disco es **15× más lento que el PCIe**. Con el **14 % del pool** residente en 
 techo teórico es **165 ms por token (13,2 %)**. Es decir: **la GPU no salva al 120B**. Para los
 modelos que caben enteros, sí explica el 4,9× de llama.cpp.
 
+Lo que la rc2 sí trajo, ya medido: el driver de CUDA llamado directamente desde el motor, sin
+dependencias nuevas, y la última capa de OLMoE calculada en la tarjeta — 412 MB a 329,9 GB/s, un
+**7 % menos** de tiempo por token y los mismos tokens. Va apagado por defecto y sin la variable no
+se toca la tarjeta. El backend completo (atención, KV, todas las capas) es lo que falta para que el
+resto del modelo se aproveche; con las piezas medidas, bajar de 7 ms por token no se alcanza en
+este portátil.
+
 Orden sensato, y es el que está en el roadmap:
 
 1. **Kernels cuantizados en CPU** (los mismos bloques que necesitará el kernel de GPU).
@@ -146,14 +164,18 @@ estas guías.
 
 ## 6. El disco, que es la pared
 
-- **El pool de gpt-oss-120b son 57 GiB.** Por token se leen **6,3 GB**. Con 25 GiB de RAM no hay
-  caché que lo cubra: el «conjunto de trabajo» es mayor que la memoria.
-- **La caché, por debajo del conjunto de trabajo, acierta cero.** No es un fallo; es una cuenta que
-  se puede hacer antes de comprar RAM (con Qwen3.6: 3.840 MiB de conjunto de trabajo y 256 MiB de
-  caché → cero aciertos).
+- **El pool de gpt-oss-120b son 57 GiB.** Por token se leen **1,9 GB** de expertos. Con 25 GiB de
+  RAM no hay caché que lo cubra: el «conjunto de trabajo» es mayor que la memoria.
+- **La caché de expertos, por debajo del conjunto de trabajo, acierta cero.** No es un fallo; es
+  una cuenta que se puede hacer antes de comprar RAM (con Qwen3.6: 3.840 MiB de conjunto de trabajo
+  y 256 MiB de caché → cero aciertos). Con 8 GiB en el 120b acierta el 41 %, y sube al 56 % en
+  respuestas largas; con más de 8 GiB en un equipo de 32 GB empeora, porque el sistema empieza a
+  recortar páginas del modelo.
+- **La lectura se solapa con la cuenta.** El motor lee el experto siguiente mientras multiplica el
+  actual: −31,5 % en el token. Y los expertos ya no se copian a un búfer intermedio: −42 %.
 - **El almacén reordenado sí compensa** en el modelo grande: expertos contiguos, una lectura por
-  experto en vez de tres o seis. Prompt de 239 tokens: **70,0 s → 57,1 s**; expertos 269 → 209
-  ms/token, misma continuación.
+  experto en vez de tres o seis. De 1,5 s por token a 0,86 s, y a 0,46 s con la caché de 8 GiB;
+  misma continuación, token a token.
 - **El prompt agrupado es la otra palanca grande** y ya está en las siete familias: 2,3× a 9,7×
   según el modelo (ver [`02-como-funciona.md`](02-como-funciona.md#8-el-prompt-agrupado-prefill)).
 
@@ -161,20 +183,21 @@ estas guías.
 
 ## 7. ¿Es usable?
 
-Depende para qué.
+Depende del modelo.
 
 | Modelo | Velocidad | Sensación |
 |---|---|---|
 | DeepSeek-V2-Lite | ~8,5 tok/s | se puede leer mientras escribe |
-| OLMoE | ~2 tok/s | lento pero usable para probar |
-| gpt-oss-20b | ~3 tok/s | lento |
-| Qwen3-30B | ~1,7 tok/s | hay que esperar |
+| OLMoE | ~35 tok/s | conversación |
+| gpt-oss-20b | ~4 tok/s | lento pero se sigue |
+| Qwen3-30B | ~3 tok/s en frío · ~11 en caliente | hay que esperar la primera respuesta |
 | Mixtral / GLM | ~0,7 tok/s | una respuesta de 100 tokens son 2-3 minutos |
-| gpt-oss-120b | 0,4-1,2 tok/s | **no es para chatear**; es para demostrar que cabe |
+| gpt-oss-120b | ~1,2-2,2 tok/s | **no es para chatear**; es para demostrar que cabe |
 
-En palabras: a 2 s/token son **0,4 palabras por segundo**. Un párrafo de 100 palabras son cuatro
-minutos. No es una herramienta de conversación cómoda; es una forma de ejecutar en casa un modelo
-que de otra forma no arranca, y un banco de pruebas para entender dónde se va el tiempo.
+En palabras: el 120b escribe entre 0,9 y 1,7 palabras por segundo, así que un párrafo de 100
+palabras son uno o dos minutos. No es una herramienta de conversación cómoda; es una forma de
+ejecutar en casa un modelo que de otra forma no arranca, y un banco de pruebas para entender dónde
+se va el tiempo. OLMoE y el 20b sí se usan a diario.
 
 ---
 

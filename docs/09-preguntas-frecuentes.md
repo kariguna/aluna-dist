@@ -30,8 +30,10 @@ como un nivel de memoria, Aluna es eso.
 
 **No. Es más lento que llama.cpp**: alrededor de 1,5× en el modelo pequeño y 4-5× en los medianos,
 y más cuando manda el disco. En OLMoE, llama.cpp hace 18,7 ms/token en CPU y 3,8 ms en GPU; Aluna
-hace 28-29 ms. La causa está medida: descuantiza a `f32` (8× más bytes) y no usa la GPU. Está en el
-roadmap y no se esconde. Los números y el porqué están en [`07-rendimiento.md`](07-rendimiento.md).
+hace 28-29 ms. En el modelo de 120b con su almacén de expertos, en cambio, Aluna ya va por delante.
+La causa está medida: descuantiza a `f32` (8× más bytes) y la GPU solo se usa de forma
+experimental. Está en el roadmap y no se esconde. Los números y el porqué están en
+[`07-rendimiento.md`](07-rendimiento.md).
 
 ## ¿Por qué no usa la GPU si el equipo tiene una?
 
@@ -39,6 +41,10 @@ Porque se midió y no compensa para el modelo objetivo. Con 8 GB de VRAM caben e
 gpt-oss-120b y el techo teórico es el 13,2 % del tiempo: el disco es 15 veces más lento que el
 PCIe. Para los modelos que caben enteros, la GPU sí explica el 4,9× de llama.cpp, y por eso el
 roadmap la aborda **después** de los kernels cuantizados en CPU, que son la misma base.
+
+Desde la rc2 hay una vía opcional (`ALUNA_GPU=1`): la última capa de OLMoE se calcula en la tarjeta,
+con los mismos resultados y un 7 % menos de tiempo por token. Va apagada por defecto y sin backend
+completo; el resto del modelo sigue en el procesador.
 
 ## ¿Qué modelo elijo para empezar?
 

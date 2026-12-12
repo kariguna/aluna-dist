@@ -60,7 +60,7 @@ tokens idénticos. Con DeepSeek-V2-Lite, `[8913, 13, 185, 185, 549]`. Con Mixtra
 - **Mide su propio equipo.** Antes de prometer nada, `aluna-probe` mide la RAM, el disco y la ISA.
   Las fichas técnicas se equivocan: en este equipo la RAM daba un 19 % menos de lo anunciado y el
   SSD un 48 % menos. Planificar con los números del catálogo produce planes bonitos y falsos.
-- **Dice lo que no sabe.** Si una caché acierta cero, la consola escribe «sin accesos» y explica
+- **Dice lo que no sabe.** Si una caché acierta cero, el laboratorio escribe «sin accesos» y explica
   por qué, en vez de enseñar un 0 % engañoso. Si una medida no existe, el campo queda vacío con
   una nota. Es una regla de producto, no un estilo.
 - **No depende de nada.** El paquete no lleva Visual C++, ni CUDA, ni Python. Es un zip de 3,9 MB
@@ -81,8 +81,9 @@ tu herramienta.
   entre niveles durante la generación.
 - **No es rápido.** Es más lento que llama.cpp: alrededor de 1,5× en el modelo pequeño y 4-5× en
   los medianos, y más cuando el modelo no cabe en memoria. La causa está medida: descuantizar a
-  `f32` mueve 8 veces más bytes que un kernel cuantizado, y la GPU no se usa. Está en el roadmap,
-  no escondido.
+  `f32` mueve 8 veces más bytes que un kernel cuantizado, y la GPU solo se usa de forma
+  experimental. En el modelo de 120b con su almacén de expertos ya va por delante del testigo. Está
+  en el roadmap, no escondido.
 - **No sirve una API compatible con OpenAI.** El protocolo es propio (eventos y órdenes, JSON por
   línea) y la web es su única interfaz pensada para usar. No hay `/v1/chat/completions`.
 - **No entrena, no convierte y no cuantiza modelos.** Consume `.gguf` ya hechos. No hay

@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Dónde está:** `v0.1.0-rc1`, 6 de diciembre de 2026. El motor recorre siete familias, la web
+> **Dónde está:** `v0.1.0-rc2`, 12 de diciembre de 2026. El motor recorre siete familias, la web
 > está completa para uso local y el paquete de Windows se arma solo. No hay versión estable.
 
 Este roadmap no es una lista de deseos: cada punto dice **qué falta, por qué en ese orden y cómo se
@@ -24,6 +24,7 @@ sabrá que está hecho**. Lo que se descarta también se escribe, con su razón.
 | 2-3/12 | Kernel `Q5_K` AVX2; web v3 (chat, laboratorio, modelos); paquete Windows; **la web es la única interfaz**; modo ayuda; perplejidad sin BOS |
 | 4-5/12 | Configuración centralizada; gestión de modelos con descargas; plan de herramientas como plugins; **refactor del motor**: un bucle y siete capas |
 | 6/12 | Una sola hoja de estilo; mensaje de arranque que dice cómo abrir y cómo parar; `v0.1.0-rc1` |
+| 7-12/12 | Almacén de expertos del 120b (búfer prestado, lectura solapada, caché de bytes): de 1,5 s a 0,46 s por token. OLMoE con la caché en `f16`, prefill de Qwen3 en 18 ms/token, el motor reproducible y la GPU opcional para la última capa; `v0.1.0-rc2` |
 
 El hito que resume estas tres semanas: **el motor calcula lo mismo que llama.cpp en las siete
 familias**, y cada familia tiene su id dorado en los tests.
@@ -160,6 +161,26 @@ el 13,2 % del tiempo. No es la palanca.
 - **Pantallas de aprobación de herramientas** (2.4).
 - **Un recorrido guiado** de la web para la primera vez (el modo ayuda ya tiene un recorrido de 60 s).
 
+### 2.8 En qué release va cada cosa
+
+Después de la `rc2` vienen seis candidatas y la 1.0\. Cada una agrupa un frente, se publica con sus
+tests y su paridad, y se cierra con su acta. El orden es de dependencia, no de calendario.
+
+| Release | Qué entra | Se cierra cuando |
+|---|---|---|
+| **`rc3` · Rendimiento y determinismo** | La caché de expertos en el producto (configuración y web), gpt-oss-20b a ≤2×, OLMoE a ≤18 ms/token y la vía `i8` arreglada o retirada | O1 cumplido con A/B y los siete ids |
+| **`rc4` · Catálogo partido** | Una fila por modelo entero, descarga de N ficheros y un 100 B+ abierto sin tocar nada a mano | O3 cumplido |
+| **`rc5` · Familias nuevas** | `deepseek4` con su testigo *tiny*, `kimi` y `qwen4exp` | Paridad con el *tiny* y con el real cuando se pueda |
+| **`rc6` · Arnés de herramientas** | Aprobación en el chat, manifiesto de plugins, acta y memoria | Una llamada aprobada y otra denegada, las dos en el acta |
+| **`rc7` · GPU** | Backend completo (atención y KV) o el alcance decidido con número | Medido, con A/B y paridad |
+| **`rc8` · Distribución y uso** | Firma, actualizador propio, `aluna-dist` público y la prueba con alguien que no programa | O5 y O6 |
+| **`1.0.0`** | Nada nuevo: cerrar los seis criterios con su acta y el marcador final | O1–O6 |
+
+La velocidad va primero porque un motor correcto que tarda cuatro veces más no se usa; las
+herramientas van antes de pedirle a nadie que lo use a diario; y la distribución se cierra la última,
+cuando lo que se distribuye ya está terminado. Ninguna de estas releases adelanta el número de la
+siguiente: si un frente no cierra su criterio, la release sale sin él y el criterio sigue abierto.
+
 ---
 
 ## 3. Lo que se ha descartado, y por qué
@@ -169,7 +190,7 @@ el 13,2 % del tiempo. No es la palanca.
 | **Kernel MXFP4 propio** | Medido dos veces: 26 % más lento en el 20B y 6 % en el 120B caliente. Se borró con su prueba |
 | **GPU para el 120B** | 14 % del pool en 8 GB; techo del 13,2 %. El disco es 15× más lento que el PCIe |
 | **Reordenar el `.gguf` «a ojo»** | La mejora del 67 % era la caché del disco, no el formato. Con el disco asentado, era más lento. Solo compensa el almacén contiguo completo |
-| **La consola como interfaz principal** | Se descontinúa: la web es la única interfaz mantenida. La TUI sigue con `--consola`, pero no recibe trabajo nuevo |
+| **La consola como interfaz principal** | Se descontinúa: la web es la única interfaz mantenida. La TUI se retiró del paquete; el código se conserva en el repositorio y `--consola` solo contesta que está descontinuada |
 | **Un framework web / Electron / Tauri** | Cinco rutas y SSE no justifican un árbol de dependencias ni un runtime. HTML/CSS/JS incrustados y un servidor de 400 líneas |
 | **`serde` en el protocolo** | 2 MiB de binario para trece eventos. Se escribe a mano y se prueba |
 | **Actualización automática vía GitHub** | Un token en el binario es un secreto regalado. Se hará con un manifiesto propio |
