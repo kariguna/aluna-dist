@@ -2,6 +2,6 @@
   "version": "0.2.0",
   "fecha": "2026-12-20",
   "url": "https://github.com/kariguna/aluna-dist/releases/download/v0.2.0/aluna-0.2.0-win-x64.zip",
-  "sha256": "f8892719995e07d2d36fe91cb4f39f285daabce3f91bf65f48ece8eb24f9a45f",
+  "sha256": "37e5a414a2b9c96efc5e9c5b116acb011d0818d72cba42409ef4892b40737789",
   "notas": "Versión candidata: todavía no es la 1.0. Se descarga y se abre igual que la rc2: el mismo zip, los mismos tres programas y la misma web; al actualizar desde la rc2, los datos y la configuración se conservan. Lo que cambia respecto a la rc2 es una familia de modelos más, las herramientas con permiso en el chat, la descarga de modelos partidos y el canal de actualización. Las cifras son de un equipo concreto (Core Ultra 9 275HX, 32 GB de RAM, SSD NVMe), con el mismo fichero y la misma pregunta que llama.cpp: no son una promesa para otro equipo. Lo que falta para llamarla 1.0 está dicho abajo, en «Lo que queda pendiente»."
 }
