@@ -1,0 +1,7 @@
+{
+  "version": "0.1.0-rc2",
+  "fecha": "2026-12-12",
+  "url": "https://github.com/kariguna/aluna-dist/releases/download/v0.1.0-rc2/aluna-0.1.0-rc2-win-x64.zip",
+  "sha256": "4f5fc4e35081ada265cd90fe05c1868d559f31bb3798f09f23a904d7d69a4ccd",
+  "notas": "Segunda candidata. Se descarga y se abre igual que la anterior: el mismo zip, los mismos tres programas y la misma web. No hay pantallas nuevas ni ajustes que migrar; lo que cambia es el motor."
+}
