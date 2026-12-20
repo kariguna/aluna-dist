@@ -157,7 +157,7 @@ un modelo de 60 GB no cabe en un teléfono, y el proyecto trata del disco de un 
 
 Porque el programa es una carpeta y no toca el registro ni pide administrador. Un instalador tendría
 que preguntar por una carpeta de modelos de 60 GB y añadiría un desinstalador que la gente espera
-que borre cosas que **no** debe borrar. La 1.0.0 sale como ZIP portable; un instalador por usuario
+que borre cosas que **no** debe borrar. La 0.2.0 sale como ZIP portable; un instalador por usuario
 (sin UAC) que conserve los datos queda para más adelante.
 
 ## ¿Cómo borro el historial y los modelos?

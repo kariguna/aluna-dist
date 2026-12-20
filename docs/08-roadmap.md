@@ -1,11 +1,12 @@
 # Roadmap
 
-> **Dónde está:** `v1.0.0` publicada (20 de diciembre de 2026): primera versión estable, que agrupa
-> las candidatas `rc3` y `rc4`. El motor recorre ocho familias, la web está completa para uso local
-> y el paquete de Windows se arma solo. Se publicó **sin firma de código** (pospuesta) y con dos
-> deudas declaradas: el criterio de velocidad queda en parte (OLMoE 18,8 ms/paso frente a 18 ms y
-> gpt-oss-20b 2,07-2,17× frente a 2×) y la prueba con alguien que no programa sigue pendiente. El
-> estado de los seis criterios está en §4.
+> **Dónde está:** `v0.2.0` publicada (20 de diciembre de 2026): versión **candidata**, no estable;
+> agrupa el trabajo de las candidatas `rc3` y `rc4`. El motor recorre ocho familias, la web está
+> completa para uso local y el paquete de Windows se arma solo. Se publicó **sin firma de código**
+> (pospuesta) y con las deudas declaradas: el criterio de velocidad queda en parte (OLMoE 18,8
+> ms/paso frente a 18 ms y gpt-oss-20b 2,07-2,17× frente a 2×) y la prueba con alguien que no
+> programa sigue pendiente. Por eso **todavía no es la 1.0**: el estado de los seis criterios está
+> en §4.
 
 Este roadmap no es una lista de deseos: cada punto dice **qué falta, por qué en ese orden y cómo se
 sabrá que está hecho**. Lo que se descarta también se escribe, con su razón.
@@ -34,7 +35,7 @@ sabrá que está hecho**. Lo que se descarta también se escribe, con su razón.
 | 17/12 | FAM: `deepseek4` — testigo *tiny* reproducible y la familia en el motor con paridad de ids y log-probabilidades |
 | 19/12 | FAM: el V4-Flash real de `deepseek4` de 34,6 s a 1,0 s por token · HAR: **fase 0 cerrada** — aprobación en el chat, plugins con manifiesto, acta en SQLite, memoria, presupuesto, `parar` cancela el permiso y presets |
 | 19/12 | El marcador final de la 1.0: tabla A/B de cierre contra llama.cpp en la misma ventana (OLMoE 1,36× y 18,8 ms/token; 20b 2,07-2,17×; Qwen3 prefill 16,7 ms/token; 120b con almacén 5,07×), ids dorados y perplejidad 41,78. O1 en parte sin cumplir y dicho: el absoluto de OLMoE y el 2× del 20b |
-| 20/12 | El acta de la 1.0: O2, O3 y O4 cerrados; O1 en parte; O5 y O6 abiertos. DeepSeek-V4 en la guía pública, el canal de actualización (manifiesto propio y `aluna --version`) y el arreglo CSRF de la web local; **`v1.0.0` publicada sin firma de código**, con esas deudas declaradas |
+| 20/12 | El acta de la 1.0: O2, O3 y O4 cerrados; O1 en parte; O5 y O6 abiertos. DeepSeek-V4 en la guía pública, el canal de actualización (manifiesto propio y `aluna --version`) y el arreglo CSRF de la web local; **`v0.2.0` publicada (candidata) sin firma de código**, con esas deudas declaradas |
 
 El hito que resume estas tres semanas: **el motor calcula lo mismo que llama.cpp en las ocho
 familias**, y cada familia tiene su id dorado en los tests.
@@ -182,9 +183,9 @@ el 13,2 % del tiempo. No es la palanca.
 
 ### 2.6 Distribución
 
-**Estado (20/12/2026): el paquete de la 1.0 está publicado y la ficha de kariguna.com enlaza la
-descarga con su huella; queda la firma pospuesta.** El ZIP (`aluna-1.0.0-win-x64.zip`) lleva su `sha256` y CRT estática, y la release
-`v1.0.0` de `aluna-dist` es pública con su manifiesto de actualización: `aluna --version` lo lee
+**Estado (20/12/2026): el paquete de la 0.2.0 está publicado y la ficha de kariguna.com enlaza la
+descarga con su huella; queda la firma pospuesta.** El ZIP (`aluna-0.2.0-win-x64.zip`) lleva su `sha256` y CRT estática, y la release
+`v0.2.0` de `aluna-dist` es pública con su manifiesto de actualización: `aluna --version` lo lee
 (dos segundos como mucho, sin token) y dice si hay una versión nueva. La actualización desde la
 `rc2` está probada en un entorno aislado. La ficha de kariguna.com enlaza la release, el paquete y
 su `sha256`.
@@ -193,7 +194,7 @@ La **firma de código** queda pospuesta (no es necesaria ahora) y la actualizaci
 - **Instalador** (Inno Setup, por usuario, sin UAC) cuando haga falta. Hoy el ZIP es deliberado: el
   programa es una carpeta y los datos son del usuario.
 - **Firma de código** (OV/EV o Azure Trusted Signing): pospuesta; quita el aviso de SmartScreen
-  cuando se decida. La 1.0.0 sale sin firma y el LEEME explica cómo continuar.
+  cuando se decida. La 0.2.0 sale sin firma y el LEEME explica cómo continuar.
 - **Manifiesto de actualización propio**: hecho — un JSON público en `aluna-dist`, que se publica
   con cada release (versión, fecha, enlace, `sha256` del zip y notas) y `aluna --version` compara
   como SemVer. No consulta la API de GitHub ni lleva token: un token dentro de un `.exe` es un
@@ -214,24 +215,25 @@ La **firma de código** queda pospuesta (no es necesaria ahora) y la actualizaci
 ### 2.8 En qué release va cada cosa
 
 Después de la `rc2` se planearon seis candidatas y la 1.0; en la práctica `rc3` y `rc4` no llegaron
-a publicarse y su contenido entró en la **1.0.0**, publicada el 20/12/2026. Cada frente se publica
+a publicarse y su contenido entró en la **0.2.0**, publicada el 20/12/2026. Cada frente se publica
 con sus tests y su paridad, y se cierra con su acta. El orden es de dependencia, no de calendario.
 
-**Estado (20/12/2026):** la última publicada es la **`1.0.0`** (primera versión estable, sin firma
-de código). O2, O3 y O4 están cerrados con acta; O1 queda en parte (OLMoE 18,8 ms/paso frente a 18 y
-20b 2,07-2,17× frente a 2×), O5 tiene el paquete, el manifiesto, el repositorio público y el
-enlace en la ficha hechos, pero no la firma, y O6 sigue abierto: la 1.0.0 se publicó con esas deudas
-declaradas.
+**Estado (20/12/2026):** la última publicada es la **`0.2.0`** (candidata, sin firma de código).
+O2, O3 y O4 están cerrados con acta; O1 queda en parte (OLMoE 18,8 ms/paso frente a 18 y 20b
+2,07-2,17× frente a 2×), O5 tiene el paquete, el manifiesto, el repositorio público y el enlace en
+la ficha hechos, pero no la firma, y O6 sigue abierto. **Por eso la versión es 0.2.0 y no 1.0**: los
+criterios de §4 no se cumplen enteros y se dice antes de etiquetar.
 
 | Release | Qué entra | Se cierra cuando |
 |---|---|---|
-| **`rc3` · Rendimiento y determinismo** (no publicada; va en la 1.0.0) | La caché de expertos en el producto (configuración y web), gpt-oss-20b a ≤2×, OLMoE a ≤18 ms/token y la vía `i8` arreglada o retirada | O1 cumplido con A/B y los ocho ids — en parte: OLMoE 1,36× pero 18,8 ms/paso; 20b 2,07-2,17× |
-| **`rc4` · Catálogo partido** (no publicada; va en la 1.0.0) | Una fila por modelo entero, descarga de N ficheros y un 100 B+ abierto sin tocar nada a mano | O3 cumplido — hecho (16/12/2026) |
+| **`rc3` · Rendimiento y determinismo** (no publicada; va en la 0.2.0) | La caché de expertos en el producto (configuración y web), gpt-oss-20b a ≤2×, OLMoE a ≤18 ms/token y la vía `i8` arreglada o retirada | O1 cumplido con A/B y los ocho ids — en parte: OLMoE 1,36× pero 18,8 ms/paso; 20b 2,07-2,17× |
+| **`rc4` · Catálogo partido** (no publicada; va en la 0.2.0) | Una fila por modelo entero, descarga de N ficheros y un 100 B+ abierto sin tocar nada a mano | O3 cumplido — hecho (16/12/2026) |
 | **`rc5` · Familias nuevas** | `deepseek4` con su testigo *tiny*, `kimi` y `qwen4exp` | Paridad con el *tiny* y con el real cuando se pueda — `deepseek4` hecho (19/12/2026); faltan `kimi` y `qwen4exp` |
 | **`rc6` · Arnés de herramientas** | Aprobación en el chat, manifiesto de plugins, acta y memoria | Una llamada aprobada y otra denegada, las dos en el acta — O4 cumplido (19/12/2026); faltan las fases siguientes de 2.4 |
 | **`rc7` · GPU** | Backend completo (atención y KV) o el alcance decidido con número | Medido, con A/B y paridad |
 | **`rc8` · Distribución y uso** | Firma, actualizador propio, `aluna-dist` público y la prueba con alguien que no programa | O5 y O6 |
-| **`1.0.0`** | Primera versión estable: publica lo que hay y declara lo que falta | Publicada el 20/12/2026 sin firma de código; O1 en parte y O6 abierto declarados |
+| **`0.2.0`** | Candidata: publica lo que hay y declara lo que falta | Publicada el 20/12/2026 sin firma de código; O1 en parte y O6 abierto declarados |
+| **`1.0.0`** | Lo que falta de O1, la firma de código y la prueba con alguien que no programa | Cuando §4 se cumpla entero |
 
 La velocidad va primero porque un motor correcto que tarda cuatro veces más no se usa; las
 herramientas van antes de pedirle a nadie que lo use a diario; y la distribución se cierra la última,
@@ -258,11 +260,12 @@ siguiente: si un frente no cierra su criterio, la release sale sin él y el crit
 
 ## 4. Qué haría falta para llamarlo 1.0
 
-No es una promesa de fechas; es el criterio. **Estado (20/12/2026, con la 1.0.0 publicada):** O2,
-O3 y O4 cerrados; O1 en parte (OLMoE 18,8 ms/paso frente a 18 y 20b 2,07-2,17× frente a 2×); O5 con
-el paquete, el manifiesto, la actualización desde la rc2 y el enlace en la ficha hechos, **sin
-firma de código por decisión del 20/12/2026**; O6 abierto. La 1.0.0 se publicó con
-estas deudas declaradas en sus notas y en el acta.
+No es una promesa de fechas; es el criterio. **Estado (20/12/2026, con la 0.2.0 publicada como
+candidata):** O2, O3 y O4 cerrados; O1 en parte (OLMoE 18,8 ms/paso frente a 18 y 20b 2,07-2,17×
+frente a 2×); O5 con el paquete, el manifiesto, la actualización desde la rc2 y el enlace en la
+ficha hechos, **sin firma de código por decisión del 20/12/2026**; O6 abierto. La 0.2.0 salió con
+estas deudas declaradas en sus notas y en el acta; **la 1.0 no se etiqueta hasta que §4 se cumpla
+entero**.
 
 1. **Rendimiento**: ≤2× llama.cpp en CPU en los modelos que caben en RAM, y una mejora medida en los
    que leen del disco. Es el primer criterio, no el último. El ≤18 de OLMoE se juzga contra el
@@ -273,7 +276,7 @@ estas deudas declaradas en sus notas y en el acta.
 3. **Herramientas usables** (2.4): plugins con manifiesto e interruptor, pantalla de aprobación,
    resultado a la vista y presupuesto medido — **hecho** (19/12/2026); las fases siguientes siguen
    en 2.4.
-4. **Un paquete y una actualización que no dé miedo** — hecho en la 1.0.0: ZIP con su manifiesto,
+4. **Un paquete y una actualización que no dé miedo** — hecho en la 0.2.0: ZIP con su manifiesto,
    canal público y actualización desde la rc2 probada; **la firma de código queda pospuesta**.
 5. **Una prueba con usuarios reales** que no sepan del tema, con los arreglos hechos — pendiente.
 6. **Cero regresiones** en los ocho ids dorados y en las pruebas de perplejidad.

@@ -191,7 +191,7 @@ Nada de eso se borra al «desinstalar», porque no hay instalador que lo sepa. E
 | «línea N» con una ruta | Hay una clave mal escrita o un valor que no vale. El mensaje dice la línea |
 | No veo mis modelos | Añade la carpeta en `/modelos` → Carpetas de modelos. Se guarda en `carpetas.txt` |
 | Va lentísimo | Es el disco. Mira el laboratorio: si «leer y descuantizar expertos» es el 70-80 %, es lo esperado |
-| ¿Qué versión tengo? | `aluna.exe --version`: dice la versión, el commit y si hay una más nueva; `aluna-interfaces.exe --version` da la versión y el commit (`1.0.0 · <commit>`) |
+| ¿Qué versión tengo? | `aluna.exe --version`: dice la versión, el commit y si hay una más nueva; `aluna-interfaces.exe --version` da la versión y el commit (`0.2.0 · <commit>`) |
 | «no encuentro aluna-motor.exe» | Los tres `.exe` tienen que estar en la **misma** carpeta |
 
 Si nada de esto lo resuelve, abre un *issue* con: la versión (`--version`), el modelo, el tamaño de

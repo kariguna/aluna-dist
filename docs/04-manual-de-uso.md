@@ -1,7 +1,7 @@
 # Manual de uso
 
-> **Versión:** 1.0.0 (20 de diciembre de 2026), primera versión estable. El paquete es un ZIP
-> portable para Windows 10/11 x64 y sale sin firma de código.
+> **Versión:** 0.2.0 (20 de diciembre de 2026), candidata. Todavía no es la 1.0; lo que falta está
+> en el roadmap. El paquete es un ZIP portable para Windows 10/11 x64 y sale sin firma de código.
 
 Aluna se usa desde el navegador. La web se sirve desde el propio programa en
 `http://127.0.0.1:8090/` y tiene cuatro superficies:

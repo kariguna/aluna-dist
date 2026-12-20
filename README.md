@@ -7,7 +7,7 @@
 **Un motor de inferencia en Rust que ejecuta modelos MoE grandes en un PC normal, leyendo del
 disco solo los expertos que cada token necesita.**
 
-`v1.0.0` · Windows 10/11 x64 · primera versión estable (sin firma de código) · `PolyForm Noncommercial 1.0.0`
+`v0.2.0` · Windows 10/11 x64 · versión candidata (sin firma de código) · `PolyForm Noncommercial 1.0.0`
 
 Aluna no es un chat más: es el motor y la aplicación que lo rodea. Abre un `.gguf` de decenas de
 gigabytes, recorre sus capas, elige los expertos para cada palabra y escribe la siguiente. La web
@@ -39,7 +39,7 @@ se guardan en una caché de memoria. La GPU solo se usa de forma experimental y 
 
 | | |
 |---|---|
-| Versión | `1.0.0` (estable, 20/12/2026; sin firma de código) |
+| Versión | `0.2.0` (candidata, 20/12/2026; sin firma de código) |
 | Plataforma del paquete | Windows 10 1803+ / Windows 11, x64 |
 | Interfaz | web local en `http://127.0.0.1:8090/` (la web es la única interfaz; la consola TUI se retiró) |
 | Modelos | `.gguf` MoE: gpt-oss, OLMoE, Qwen3-MoE, Qwen3.5/3.6-MoE, Mixtral, GLM-4.5-Air, DeepSeek-V2-Lite, DeepSeek-V4-Flash |
@@ -52,9 +52,9 @@ se guardan en una caché de memoria. La GPU solo se usa de forma experimental y 
 
 ## Descargar y abrir (Windows)
 
-1. Descarga `aluna-1.0.0-win-x64.zip` de la página de **Releases** de este repositorio. El
+1. Descarga `aluna-0.2.0-win-x64.zip` de la página de **Releases** de este repositorio. El
    mismo paquete y su suma de comprobación están en
-   [`releases/v1.0.0/`](releases/v1.0.0/).
+   [`releases/v0.2.0/`](releases/v0.2.0/).
 2. Clic derecho en el `.zip` → **Propiedades** → **Desbloquear**, y descomprímelo donde quieras
    (`C:\aluna` vale).
 3. Doble clic en **`aluna-interfaces.exe`**. Imprime la dirección y sirve la web:
