@@ -39,7 +39,7 @@ referencia del sector, con tres instrumentos:
 
 1. **Token a token.** Se le da a llama.cpp y a Aluna la misma secuencia de tokens, en modo greedy
    (sin azar), y tienen que continuar con **los mismos identificadores, uno a uno**. Pasa en las
-   siete familias.
+   ocho familias.
 2. **Perplejidad.** Para textos largos, donde un empate se rompe al otro lado y la comparación
    token a token deja de ser fiable, se mide cuánto se sorprenden los dos con el mismo texto. Las
    diferencias medidas van del −0,6 % (Mixtral) al −5,6 % (gpt-oss), y **no crecen con la
@@ -49,7 +49,8 @@ referencia del sector, con tres instrumentos:
 
 Con gpt-oss-120b, el modelo objetivo, la coincidencia es literal: misma entrada de once tokens,
 misma salida `analysisWe need to answer:`, mismos identificadores. Con Qwen3 y Qwen3.6, veinticuatro
-tokens idénticos. Con DeepSeek-V2-Lite, `[8913, 13, 185, 185, 549]`. Con Mixtral, ocho de ocho.
+tokens idénticos. Con DeepSeek-V2-Lite, `[8913, 13, 185, 185, 549]`. Con Mixtral, ocho de ocho. Con DeepSeek-V4
+(su testigo *tiny*), ocho continuaciones iguales y log-probabilidades dentro de 0,004.
 
 ## Qué hace que esto sea distinto de «otro motor de inferencia»
 
@@ -79,11 +80,10 @@ tu herramienta.
 - **No tiene la jerarquía completa en marcha.** El planificador reparte entre VRAM, RAM y disco y
   estima el coste; el motor todavía lee del fichero y cachea en RAM. No hay migración de expertos
   entre niveles durante la generación.
-- **No es rápido.** Es más lento que llama.cpp: alrededor de 1,5× en el modelo pequeño y 4-5× en
-  los medianos, y más cuando el modelo no cabe en memoria. La causa está medida: descuantizar a
-  `f32` mueve 8 veces más bytes que un kernel cuantizado, y la GPU solo se usa de forma
-  experimental. En el modelo de 120b con su almacén de expertos ya va por delante del testigo. Está
-  en el roadmap, no escondido.
+- **No es rápido.** En los modelos que caben es más lento que llama.cpp: 1,36× en OLMoE y 2,07× en
+  gpt-oss-20b (ventana del 19/12/2026). La causa está medida: descuantizar a `f32` mueve 8 veces
+  más bytes que un kernel cuantizado, y la GPU solo se usa de forma experimental. En el modelo de
+  120b con su almacén de expertos va por delante del testigo. Está en el roadmap, no escondido.
 - **No sirve una API compatible con OpenAI.** El protocolo es propio (eventos y órdenes, JSON por
   línea) y la web es su única interfaz pensada para usar. No hay `/v1/chat/completions`.
 - **No entrena, no convierte y no cuantiza modelos.** Consume `.gguf` ya hechos. No hay
@@ -94,9 +94,11 @@ tu herramienta.
 - **No es multiplataforma en el paquete.** El binario publicado es `x86_64-pc-windows-msvc`; el
   lector de expertos usa `FILE_FLAG_NO_BUFFERING` y el arranque asume rutas de Windows. El código
   no está atado a Windows en todas partes, pero no hay paquete para Linux ni macOS.
-- **No tiene actualización automática ni firma de código.** El zip se reemplaza a mano y Windows
-  SmartScreen avisa la primera vez. El LEEME explica cómo pasar el aviso.
-- **No abre todas las familias de modelos.** Siete, y validadas. Una familia nueva se escribe solo
+- **No tiene actualización automática ni firma de código.** `aluna.exe --version` dice si hay una
+  versión nueva (lee el manifiesto público del proyecto, sin cuenta ni token), pero el zip se
+  descarga y se reemplaza a mano, y Windows SmartScreen avisa la primera vez. El LEEME explica cómo
+  pasar el aviso.
+- **No abre todas las familias de modelos.** Ocho, y validadas. Una familia nueva se escribe solo
   si se puede comprobar en este equipo; prometer una fila que revienta es peor que no ofrecerla.
 
 ## Para quién es

@@ -1,12 +1,15 @@
 # Manual de uso
 
+> **Versión:** 1.0.0 (20 de diciembre de 2026), primera versión estable. El paquete es un ZIP
+> portable para Windows 10/11 x64 y sale sin firma de código.
+
 Aluna se usa desde el navegador. La web se sirve desde el propio programa en
 `http://127.0.0.1:8090/` y tiene cuatro superficies:
 
 | Superficie | Ruta | Para qué |
 |---|---|---|
 | **Chat** | `/chat` | conversar, con espacio, historial y medidas del último turno |
-| **Laboratorio** | `/lab` | ver el motor por dentro: ruta del token, familias, plan, registro |
+| **Laboratorio** | `/lab` | ver el motor por dentro: ruta del token, familias, plan, registro y actividad guardada |
 | **Modelos** | `/modelos` | buscar en Hugging Face, descargar, borrar y elegir carpeta |
 | **Texto** | `/texto` | escribir un documento con el modelo, con versiones y fuentes |
 
@@ -145,7 +148,7 @@ Es la diferencia entre «hablar de un texto» y «trabajar sobre un texto».
 
 ## 6. El laboratorio
 
-`/lab` es de solo lectura. Tiene cinco pestañas.
+`/lab` es de solo lectura. Tiene siete pestañas.
 
 ### Ruta
 
@@ -177,8 +180,19 @@ contesta mal.
 - **Capacidad de este modelo**: si la familia permite herramientas, cuántas se declaran y con qué
   plantilla e idioma.
 - **Modo de permiso**: `solo-lectura` (de fábrica), `preguntar` o `libre`.
-- El **selector** de herramientas: `listar`, `leer_fichero`, `buscar`, `escribir_fichero`,
-  `aplicar_parche`, `crear_carpeta`.
+- **Plugin por herramienta**: una fila por cada una de las seis (`listar`, `leer_fichero`, `buscar`,
+  `escribir_fichero`, `aplicar_parche`, `crear_carpeta`) con su familia, nivel, lo que toca, su
+  peligro y su firma. Las de escritura se encienden o se apagan por espacio; las de lectura son
+  fijas. Apagada no se declara al modelo y su nombre contesta «no existe». El chip del chat dice
+  cuántas hay activas de las seis y el coste del preámbulo se cuenta cuando hay modelo cargado.
+- **Presets**: Básico, Código, Equipo, Web y Todo. Un preset enciende su lista de una vez y apaga
+  lo que no está en ella; el que coincide con los interruptores de ahora sale marcado y su globo
+  dice lo que el preset nombra y el binario todavía no trae.
+- **El coste de cada interruptor**: cada fila dice cuántos tokens suma al encenderla o ahorra al
+  apagarla, y el total del panel cambia al instante. Si el plugin necesita otro encendido
+  (`requiere`), la interfaz ofrece encenderlo también tras confirmar; nunca lo hace sola.
+- **En el chat**: si el turno pide una herramienta que está apagada, su tarjeta dice «hace falta
+  `X`, que está apagada · nivel · toca» con un botón **activar** para el turno siguiente.
 - **La declaración que viaja al prompt**: el JSON exacto que se le manda al modelo.
 - **Lo que el modelo sabe hoy**: la tabla familia → plantilla → idioma → herramientas.
 - **El arnés**: qué binarios de desarrollo se pueden lanzar desde aquí (`aluna-index`,
@@ -201,6 +215,48 @@ El reparto calculado para el modelo abierto:
 
 El registro del motor, con lo que ha pedido y lo que ha contestado. Es el sitio al que mirar
 cuando algo no cuadra.
+
+### Actividad
+
+El acta guardada en la base (`aluna.db`, tabla `sucesos`), no solo en la página. Cada suceso lleva
+hora, origen, nivel, espacio, sesión y, si toca, un detalle JSON:
+
+- **Cifras**: acciones y errores de las últimas 24 horas, sucesos guardados y versión del esquema.
+- **Herramientas**: una fila por herramienta compilada, con su nivel, si está encendida en el
+  espacio, si viajó declarada en el último turno, cuántas veces se llamó y cómo fue la última (bien
+  o error, con sus ms). Un clic en una fila filtra el registro por esa herramienta.
+- **El registro**: filtros por origen, nivel, herramienta y texto. Las filas se piden al daemon
+  (`actividad_listar`), no se guardan en la página; pulsar una abre su detalle a la derecha con el
+  JSON formateado (argumentos, ok, ms, resumen).
+- **Podar > 90 días**: copia la base entera al lado (`VACUUM INTO`) y después borra lo anterior a
+  90 días, diciendo cuántas filas se llevó. Nada se poda solo.
+- **No se anota** cada token ni cada lectura de experto: solo la acción y su resultado. El registro
+  es local y no pide contraseña; el servidor solo escucha en 127.0.0.1.
+
+### Memoria
+
+Lo que el agente sabe de **este espacio**: frases durables (preferencia, hecho, decisión o proyecto)
+guardadas en la base e indexadas con FTS5, que se recuperan por búsqueda y entran en el prompt solo
+cuando el último mensaje del usuario las pide. Arriba, las cifras (activas, propuestas,
+recuperaciones de 24 h) y el presupuesto del bloque (384 tokens y 6 recuerdos, contados con `contar`
+del motor).
+
+- **Interruptor y alta**: apagar la memoria deja el prompt como sin memoria y no captura; «guardar
+  memoria» da de alta una frase a mano con su tipo, importancia, clave y si es **fija** (se inyecta
+  siempre que quepa). Una memoria es una frase de 240 caracteres como mucho. En el chat, «recuerda
+  que…» o «prefiero…» se guardan solos con su sesión y turno; una pregunta no.
+- **El conjunto**: lista con filtros por tipo, estado y texto; propuestas arriba y después por
+  importancia y uso. El detalle enseña el texto, su procedencia exacta (origen, sesión, turno,
+  papel), sus usos, su clave y cuándo se usó por última vez. Se puede editar la frase, cambiar su
+  importancia, hacerla fija, archivarla o **olvidarla**.
+- **Olvidar es borrar**: la memoria se va de la tabla, del índice FTS y del prompt del turno
+  siguiente; el acta guarda que se olvidó, sin su texto. Archivar no borra: solo deja de recuperarse.
+- **Cómo se inyecta**: el bloque `<memoria espacio="…" hasta="…">` va al final del mensaje de
+  sistema, antes de recortar el historial; se cuenta con `contar` y cada turno con memoria deja su
+  fila en `contexto_log`, sus usos en `memoria_usos` y una línea en el registro.
+- **Lo que no hace todavía**: el modelo no propone memorias ni hay consolidación automática
+  («aprender solo»); la memoria la marca el usuario. La web escucha en 127.0.0.1 sin contraseña: se
+  dice en el panel.
 
 ---
 
@@ -251,15 +307,27 @@ Lo que hay que saber:
   política y la jaula.
 
 Medido con Qwen3-30B: «crea resumen.txt con hola desde aluna» → pide permiso → **16 bytes en
-disco**. La pantalla que aprueba y que enseña los pasos es lo que falta de esta fase; hoy la
-política se ve y se cambia en el laboratorio.
+disco**. En el chat, cada llamada deja su tarjeta: lo que el modelo pidió, la tarjeta de permiso con
+su plazo de cinco minutos y el recibo con el resultado. La política se elige en el chip **política**
+del compositor (o en el desplegable de herramientas) y se guarda **por espacio**: `solo lectura`,
+`preguntar` o `libre`.
+
+Con la tarjeta de permiso esperando, **■ parar** la cierra en el acto como **cancelada por el
+usuario**: no se ejecuta nada, la fila del registro dice `cancelada` y el turno termina diciéndolo.
+El plazo de cinco minutos es para quien no contesta; al vencer, se deniega.
+
+**El encargo tiene presupuesto.** Cuántos pasos (vueltas del modelo) y cuántos tokens generados
+puede gastar: de serie **8 pasos y 4096 tokens**, y cada espacio puede poner los suyos en el mismo
+desplegable de herramientas, en **presupuesto del encargo** (vacío = hereda el fichero). Si el turno
+agota los pasos o el tope de tokens, para y lo dice: la tarjeta **presupuesto … cortado** lleva el
+número y en el laboratorio, pestaña **Actividad**, queda el aviso con su detalle.
 
 ---
 
 ## 10. Lo que la web todavía no hace
 
-- No hay pantalla de aprobación de herramientas (la política se cambia en el laboratorio y la
-  negativa es automática).
+- No hay propuestas de memoria del modelo ni consolidación automática: la memoria se guarda porque
+  el usuario la marca (en el panel o con «recuerda que…» en el chat).
 - No hay adjuntar ficheros al chat: se pide con `leer_fichero` y la jaula del espacio.
 - No hay ramas en la conversación: editar un turno descarta lo posterior.
 - No hay temas claro/oscuro: la web es oscura, y es una decisión de diseño.
@@ -285,5 +353,8 @@ aluna-motor.exe --tcp 127.0.0.1:8098
 ```
 
 En el fichero de configuración, el almacén se fija en `[motor] almacen` y la web lo usa al abrir el
-modelo. La caché de expertos (`--cache-expertos-mb`, en MiB) todavía solo se enciende arrancando el
-motor a mano. `--perfilar` enseña el mismo perfil por fases que el laboratorio.
+modelo. La caché de expertos en bytes crudos se enciende de dos maneras: con `--cache-expertos-mb`
+desde la línea de órdenes, o con `[motor] cache_expertos_mib = 8192` en el fichero, y entonces la
+usa la web. También se enciende y se apaga en caliente desde el laboratorio, en la pestaña Ruta: el
+botón `encender · 8 GiB` pide al motor el tamaño recomendado y, debajo, el panel enseña el acierto y
+las lecturas igual que `--perfilar`. 0 es apagada, que es lo de serie; solo sirve con el almacén.

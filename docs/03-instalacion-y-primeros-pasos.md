@@ -130,6 +130,7 @@ propósito: un ajuste que no se aplica y no avisa hace perder una tarde.
 | `[interfaces] web` | `127.0.0.1:8090` | Dirección de la web |
 | `[motor] puerto` | `8098` | Puerto del motor. Fijo: dos motores no caben en la RAM |
 | `[motor] cache_mib` | `0` | RAM de la caché de expertos en MiB. `0` = que la calcule el motor |
+| `[motor] cache_expertos_mib` | `0` | Caché de expertos en bytes crudos (solo con `almacen`). `0` = apagada; 8192, el tamaño recomendado |
 | `[motor] hilos` | `0` | Hilos para multiplicar. `0` = todos |
 | `[motor] almacen` | vacío | Almacén reordenado de `aluna-repack` (vacío = leer del `.gguf`) |
 | `[chat] modelo` | vacío | Modelo que se carga al arrancar; la estrella de la web lo escribe |
@@ -144,9 +145,11 @@ La línea de órdenes manda sobre el fichero: `--web`, `--motor`, `--dir`, `--ca
 `--plantilla`, `--generar`. Y una variable de entorno puesta a mano
 (`ALUNA_MODELOS`, `ALUNA_DB`, `ALUNA_ESPACIO`, `ALUNA_HILOS`) manda sobre las dos.
 
-> **Rendimiento:** no toques `prefetch`, `sin_int8`, `sin_bloques` ni `mxfp4_int8` para «acelerar».
-> Son interruptores de experimentación y algunos **cambian el resultado**, no solo la velocidad.
-> Están documentados en los documentos de ingeniería.
+> **Rendimiento:** no toques `prefetch`, `sin_int8`, `sin_bloques` ni `sin_vectores` para
+> «acelerar». Son interruptores de experimentación y algunos **cambian el resultado**, no solo la
+> velocidad. Están documentados en los documentos de ingeniería. Si tu `.cfg` trae una clave
+> retirada (por ejemplo `mxfp4_int8`, de la rc2), el arranque lo avisa, la ignora y sigue: puedes
+> borrarla del fichero cuando quieras.
 
 ---
 
@@ -188,7 +191,7 @@ Nada de eso se borra al «desinstalar», porque no hay instalador que lo sepa. E
 | «línea N» con una ruta | Hay una clave mal escrita o un valor que no vale. El mensaje dice la línea |
 | No veo mis modelos | Añade la carpeta en `/modelos` → Carpetas de modelos. Se guarda en `carpetas.txt` |
 | Va lentísimo | Es el disco. Mira el laboratorio: si «leer y descuantizar expertos» es el 70-80 %, es lo esperado |
-| ¿Qué versión tengo? | `aluna-interfaces.exe --version`: dice la versión y el commit, `v0.1.0-rc2 · <commit>` |
+| ¿Qué versión tengo? | `aluna.exe --version`: dice la versión, el commit y si hay una más nueva; `aluna-interfaces.exe --version` da la versión y el commit (`1.0.0 · <commit>`) |
 | «no encuentro aluna-motor.exe» | Los tres `.exe` tienen que estar en la **misma** carpeta |
 
 Si nada de esto lo resuelve, abre un *issue* con: la versión (`--version`), el modelo, el tamaño de
@@ -198,10 +201,21 @@ la RAM, el tipo de disco y lo que dice `%APPDATA%\aluna\motor.log`. Con eso se p
 
 ## 8. Actualizar
 
-1. Cierra la web (`Ctrl+C`) **y** el motor (Administrador de tareas). Reemplazar un `.exe` en
-   ejecución da «Acceso denegado».
-2. Descomprime el zip nuevo encima, aceptando reemplazar.
-3. `%APPDATA%\aluna` y los modelos no se tocan.
+Para saber si hay una versión nueva, `aluna.exe --version` pregunta al manifiesto público del
+proyecto —sin cuenta ni token, con un plazo de dos segundos— y lo dice: la versión que hay, su
+fecha y el enlace de descarga (o «No hay ninguna versión más nueva publicada»). Si no hay red o el
+manifiesto no se entiende, solo enseña la versión.
 
-No hay actualización automática. Cuando exista, será un manifiesto propio, no una consulta a
-GitHub desde un binario distribuido: un token dentro de un `.exe` es un secreto regalado.
+Cuando la haya:
+
+1. Descarga el zip nuevo del enlace y comprueba su huella:
+   `sha256sum -c aluna-<versión>-win-x64.zip.sha256` (en PowerShell, `Get-FileHash`); tiene que ser
+   la misma que anuncia el manifiesto.
+2. Cierra la web (`Ctrl+C`) **y** el motor (Administrador de tareas). Reemplazar un `.exe` en
+   ejecución da «Acceso denegado».
+3. Descomprime el zip nuevo encima, aceptando reemplazar.
+4. `%APPDATA%\aluna` y los modelos no se tocan; los ficheros de la carpeta se comprueban con
+   `SHA256SUMS.txt`, que va dentro.
+
+No hay actualización automática: la descarga y el reemplazo son a mano. La comprobación usa un
+manifiesto propio, no la API de GitHub: un token dentro de un `.exe` es un secreto regalado.

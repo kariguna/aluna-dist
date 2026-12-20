@@ -28,12 +28,12 @@ como un nivel de memoria, Aluna es eso.
 
 ## ¿Es más rápido que llama.cpp?
 
-**No. Es más lento que llama.cpp**: alrededor de 1,5× en el modelo pequeño y 4-5× en los medianos,
-y más cuando manda el disco. En OLMoE, llama.cpp hace 18,7 ms/token en CPU y 3,8 ms en GPU; Aluna
-hace 28-29 ms. En el modelo de 120b con su almacén de expertos, en cambio, Aluna ya va por delante.
-La causa está medida: descuantiza a `f32` (8× más bytes) y la GPU solo se usa de forma
-experimental. Está en el roadmap y no se esconde. Los números y el porqué están en
-[`07-rendimiento.md`](07-rendimiento.md).
+**En los modelos que caben, sí; en el resto, no**: en la ventana del 19/12/2026 Aluna quedó a
+1,36× de llama.cpp en OLMoE, 2,07× en gpt-oss-20b y 3,2× en el prompt de Qwen3-30B; en el 120b,
+que no cabe, va por delante con su almacén de expertos (5,07× con el testigo leyendo del disco,
+1,08× con su caché de páginas caliente). La causa está medida: descuantiza a `f32` (8× más bytes)
+y la GPU solo se usa de forma experimental. Está en el roadmap y no se esconde. Los números, el
+protocolo y la fecha están en [`07-rendimiento.md`](07-rendimiento.md).
 
 ## ¿Por qué no usa la GPU si el equipo tiene una?
 
@@ -86,15 +86,17 @@ Tres causas, por orden:
 
 1. **No es MoE.** Un modelo denso (Llama 3, Mistral 7B…) se puede inspeccionar pero no recorrer: el
    motor no lo abre. La ficha lo dice.
-2. **Su familia no está escrita.** Hay siete. La lista aparece en el laboratorio, pestaña
+2. **Su familia no está escrita.** Hay ocho. La lista aparece en el laboratorio, pestaña
    Familias, con su estado real.
 3. **No cabe en la RAM** o el fichero está incompleto. El plan y la ficha lo dicen antes de abrirlo.
 
 ## ¿Es seguro? ¿Sale algo de mi equipo?
 
 - La web escucha en `127.0.0.1`: no está expuesta a la red.
-- No hay cuenta, ni telemetría, ni comprobación de versión. Las únicas peticiones a internet son
-  las que tú pides: buscar en Hugging Face y descargar un modelo.
+- No hay cuenta ni telemetría. Las peticiones a internet son las que tú pides —buscar en Hugging
+  Face y descargar un modelo— más una sola cuando ejecutas `aluna.exe --version`: lee el manifiesto
+  público del proyecto (dos segundos como máximo, sin token) para decir si hay versión nueva. Si no
+  la ejecutas, no sale nada.
 - Las herramientas están enjauladas en la carpeta del espacio y con política `solo-lectura` de
   fábrica. Un `..` que se salga se rechaza.
 - El binario no está firmado: Windows avisa la primera vez. El `SHA256SUMS.txt` permite comprobar
@@ -155,8 +157,8 @@ un modelo de 60 GB no cabe en un teléfono, y el proyecto trata del disco de un 
 
 Porque el programa es una carpeta y no toca el registro ni pide administrador. Un instalador tendría
 que preguntar por una carpeta de modelos de 60 GB y añadiría un desinstalador que la gente espera
-que borre cosas que **no** debe borrar. Cuando haya versión estable, habrá instalador por usuario
-(sin UAC) que conserve los datos.
+que borre cosas que **no** debe borrar. La 1.0.0 sale como ZIP portable; un instalador por usuario
+(sin UAC) que conserve los datos queda para más adelante.
 
 ## ¿Cómo borro el historial y los modelos?
 

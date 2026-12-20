@@ -22,8 +22,9 @@ pulsar ⏎ es peor que no ofrecerla.
 | Mixtral | `llama` + expertos | 32 | 8, top-2 | 8x7B-Instruct Q4_K_M (26,5 GB) | `mistral` |
 | GLM-4.5 | `glm4moe` | 47 | 128, top-8 + 1 | Air IQ1_M (35 GB) | `glmchat` |
 | DeepSeek-V2 | `deepseek2` | 27 | 64, top-6 + 2 | Lite Q4_K_M (10,4 GB) | `deepseek` |
+| DeepSeek-V4 | `deepseek4` | 43 | 256, top-6 + 1 (3 capas por hash) | V4-Flash MXFP4 (145,3 GiB) y testigo *tiny* (253 MB) | `deepseek4` |
 
-Los siete tokens dorados que se usan como referencia en los tests:
+Los ocho tokens dorados que se usan como referencia en los tests:
 
 | Familia | Prompt | Continuación medida |
 |---|---|---|
@@ -34,6 +35,7 @@ Los siete tokens dorados que se usan como referencia en los tests:
 | Mixtral | ` [INST] What is the capital of France? [/INST]` | `[264, 2990, 369, 349]` |
 | GLM-4.5 | — | top-5 en orden, entre 0,06 y 0,17 nats |
 | DeepSeek-V2-Lite | chat | `[8913, 13, 185, 185, 549]` |
+| DeepSeek-V4 | testigo *tiny*, prompt de 5 tokens | `[40657, 84896, 1015, 7557, 7557, 7557, 7557, 7557]` |
 
 ---
 
@@ -153,7 +155,7 @@ multiplicar en `int8`).
 
 32 capas, 8 expertos, 2 por token. En el GGUF es `general.architecture = llama` con
 `expert_count = 8`: MoE plano, sin experto compartido, sin MLA y sin delta net. Es el contraste de
-las otras seis.
+las otras siete.
 
 - **El router renormaliza**: softmax sobre los ocho, top-2 y `w /= w.sum()`. Se escribió sin
   renormalizar —leyendo un `norm_w = false` que era de otra arquitectura— y **el primer token ya
@@ -169,7 +171,7 @@ las otras seis.
 
 **Verificación.** Ocho de ocho tokens con el prompt crudo y siete de ocho con `[INST]` (empate a
 0,67 nats). Perplejidad **3,78 frente a 3,8011** de `llama-perplexity`: **−0,6 %**, el acuerdo más
-fino de las siete familias.
+fino de las ocho familias.
 
 **Plantilla: `mistral`.** `<s> [INST] … [/INST] …</s>`, con el sistema dentro del primer `[INST]` y
 **dos espacios** que la plantilla original pone y se pierden al copiar a ojo.
@@ -181,7 +183,7 @@ fino de las siete familias.
 47 capas (la 0 densa), 4096 de oculto, 96 cabezas de 128, 8 de KV, 128 expertos, 8 por token más
 uno compartido. Cuantizado `IQ1_M` de bartowski, 35 GB.
 
-Lo que no es como las otras seis:
+Lo que no es como las otras siete:
 
 - **No hay `ffn_norm`**: la norma del bloque denso es `post_attention_norm`, aplicada sobre la
   salida de la atención **ya sumada al residual**.
@@ -228,6 +230,50 @@ cambia el prompt.
 
 ---
 
+## DeepSeek-V4 (`deepseek4.rs`) — la de los compresores
+
+43 capas, 4096 de oculto, 64 cabezas de 512, 1 de clave-valor (atención MLA), 256 expertos con 6
+por token más uno compartido; las tres primeras capas eligen sus expertos por una tabla
+(`tid2eid`), no por router. Fichero probado: el V4-Flash MXFP4 de `antirez` (145,3 GiB, un solo
+`.gguf`) y el testigo *tiny* de 253 MB con pesos aleatorios.
+
+Lo que no se adivina:
+
+- **Hyper-connections**: cuatro flujos de estado que se mezclan antes y después de cada bloque; la
+  matriz de mezcla sale de 20 pasos de Sinkhorn, y `hc_head` combina los cuatro al final.
+- **Atención MLA con dos memorias comprimidas** (HCA, un bloque por cada 128 tokens; CSA, uno por
+  cada 4 y solapado, con un índice que elige `top-k` bloques): la caché guarda bloques comprimidos,
+  no cada token. La rotación es parcial (64 de 512; base 160000 en las capas con compresor) y la
+  amplificación de YaRN se cancela sola.
+- **Índice relámpago**: la consulta y las claves del índice llevan un Hadamard ortonormal de 128
+  antes de elegir los bloques.
+- **Sumideros** por cabeza (como gpt-oss) y **sesgos de router que solo eligen**: `exp_probs_b` se
+  suma a las probabilidades para el top-6 y no entra en los pesos, que se normalizan y se escalan
+  con el factor del `.gguf`.
+- **MoE con `sqrtsoftplus`** (no softmax) y `swiglu_clamp` en la activación; el experto compartido
+  se suma sin peso.
+- **Tokenizador `joyai-llm`**: números de tres en tres, CJK aislado, signos con espacio opcional y
+  saltos detrás.
+
+**Verificación.** Contra el testigo *tiny* (pesos aleatorios: la salida es basura, pero
+determinista): las dos prompts tokenizan con los mismos ids, las 8 continuaciones voraces son las
+mismas y el top-5 de log-probabilidades del primer paso coincide dentro de **0,004** en las dos.
+Con el V4-Flash real: tras la primera versión (34,6 s por token, 212,6 s el prompt de 6 tokens), la
+parte densa leída por bloques del `.gguf` deja el paso en **1,0 s** (34,6×) y el prompt en 12,5 s
+(17×), con los mismos ids y probabilidades; queda a ~1,15× del paso de llama.cpp.
+
+**Trampa pagada.** La primera versión metía en `Vec<f32>` todas las matrices densas al cargar
+(29,2 s por paso de prompt): la familia lee ahora los tramos cuantizados del `.gguf` por bloques,
+sin materializarlos.
+
+**Plantilla: `deepseek4`.** `<｜begin▁of▁sentence｜>` de cabecera; turnos `<｜User｜>` y
+`<｜Assistant｜>` (son tokens del vocabulario, no texto); `<think>`/`</think>` como tokens, con el
+razonamiento de los turnos pasados descartado (`drop_thinking`) y el turno que se contesta abierto
+en `<think>`; cada turno del asistente cierra con `<｜end▁of▁sentence｜>`, que es el `eos`. No
+declara herramientas (el fichero trae un bloque `<｜DSML｜tool_calls>` que esta plantilla no usa).
+
+---
+
 ## Tokenizadores
 
 Hay dos familias de tokenizador y confundirlas estropea todos los textos:
@@ -235,12 +281,13 @@ Hay dos familias de tokenizador y confundirlas estropea todos los textos:
 | Tokenizador | Modelos | Trampa |
 |---|---|---|
 | BPE de GPT-2 (con merges) | gpt-oss, Qwen3, Qwen3.6, GLM | Los prefijos de Qwen (`pre = qwen2`) caen en el patrón de GPT-2 y coinciden con `llama-tokenize` en números y contracciones |
-| SentencePiece (sin merges) | Mixtral, DeepSeek | Espacios como `▁`, sin troceado previo, fusión por la **puntuación más alta** de la pieza. `add_space_prefix` y `add_bos_token` se leen de la cabecera, no se suponen |
+| BPE con `pre = joyai-llm` (con merges) | DeepSeek-V4 | Números de tres en tres, CJK aislado, signos con espacio opcional y saltos detrás |
+| SentencePiece (sin merges) | Mixtral, DeepSeek-V2 | Espacios como `▁`, sin troceado previo, fusión por la **puntuación más alta** de la pieza. `add_space_prefix` y `add_bos_token` se leen de la cabecera, no se suponen |
 
 Y una regla que costó un bug: **el `eos` no siempre es especial**. En OLMoE los marcadores de
 turno son texto que escribe el BPE; en ChatML `<|im_end|>` sí es un token de control.
 
-## Las siete plantillas
+## Las ocho plantillas
 
 | Plantilla | Modelo | Cómo se reconoce | Fin de turno |
 |---|---|---|---|
@@ -250,11 +297,13 @@ turno son texto que escribe el BPE; en ChatML `<|im_end|>` sí es un token de co
 | `olmoe` | OLMoE | `arch = olmoe` | `<|endoftext|>` (50279) |
 | `mistral` | Mixtral | `arch = llama` con expertos | `</s>` |
 | `deepseek` | DeepSeek-V2 | `arch = deepseek2` | `<｜end▁of▁sentence｜>` |
+| `deepseek4` | DeepSeek-V4 | `arch = deepseek4` | `<｜end▁of▁sentence｜>` (es el `eos`) |
 | `glmchat` | GLM-4.5 | `arch = glm4moe` | `<|end|>` (no hay marca de cierre entre turnos) |
 
 La plantilla se deduce de la arquitectura (`aluna_api::plantilla_de`): contiene «olmoe» → `olmoe`,
-«qwen» → `chatml`, «llama» → `mistral`, «glm» → `glmchat`, «deepseek» → `deepseek`, el resto →
-`armonia`, y **sin arquitectura → `ninguna`** (no se adivina). `--plantilla` la fija a mano.
+«qwen» → `chatml`, «llama» → `mistral`, «glm» → `glmchat`, `deepseek4` exacto → `deepseek4` (V4 no
+habla el formato de V2), el resto con «deepseek» → `deepseek`, lo demás → `armonia`, y **sin
+arquitectura → `ninguna`** (no se adivina). `--plantilla` la fija a mano.
 
 > **Trampa de mantenimiento:** la lista de plantillas vive en `aluna_api::PLANTILLAS` y se repite en
 > `web/chat.html` (el `<option>`) y en el `const USO` de `aluna-interfaces`. Añadir una plantilla
@@ -274,8 +323,8 @@ El código de llama.cpp se abre solo para lo que la cabecera no contesta, y se c
 
 ## Lo que no se puede validar aquí todavía
 
-`deepseek4`/`deepseek41`, `kimi-linear`, `kimi-k31` y `qwen4exp` están en el roadmap, pero **no se
-escriben a ciegas**: el cuantizado más pequeño de DeepSeek-V4 son 340 GiB partidos en 10 ficheros,
-y no cabe. Antes hay que montar un testigo a escala pequeña (un modelo *tiny* convertido a GGUF) y
-comparar contra él. Escribir el grafo sin poder compararlo es exactamente lo que costó caro con
-MXFP4.
+`deepseek41`, `kimi-linear`, `kimi-k31` y `qwen4exp` siguen en el roadmap. La regla es la misma
+que cumplió `deepseek4`: una familia **no se escribe a ciegas**; antes de la primera línea hay un
+testigo a escala pequeña (un modelo *tiny* convertido a GGUF) y se compara contra él. Con pesos
+aleatorios la salida es basura, pero **basura determinista**: si el grafo está bien, es la misma
+basura. Escribir el grafo sin poder compararlo es exactamente lo que costó caro con MXFP4.

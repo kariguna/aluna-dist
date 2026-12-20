@@ -41,6 +41,7 @@ se multiplican; el resto no se toca.
 | Mixtral-8x7B | 8 | 2 | no |
 | GLM-4.5-Air | 128 | 8 | sí, uno |
 | DeepSeek-V2-Lite | 64 | 6 | sí, dos |
+| DeepSeek-V4-Flash | 256 | 6 | sí, uno |
 
 El router no es igual en todas las familias, y esa es una de las trampas del proyecto: unos
 renormalizan los pesos elegidos para que sumen uno, otros no; GLM elige con sigmoide y un sesgo
@@ -224,7 +225,7 @@ candidatos), penalización (evitar repetirse) y semilla (para repetir la misma t
 temperatura 0 el resultado es exactamente el greedy de siempre, y eso se comprobó token a token.
 
 **Plantilla de conversación.** Cada modelo se entrenó con un formato concreto, y hay que hablarle
-en ese formato o contesta algo que parece una respuesta y no lo es. Aluna escribe siete:
+en ese formato o contesta algo que parece una respuesta y no lo es. Aluna escribe ocho:
 
 | Plantilla | Modelo | Forma |
 |---|---|---|
@@ -235,6 +236,7 @@ en ese formato o contesta algo que parece una respuesta y no lo es. Aluna escrib
 | `mistral` | Mixtral | `<s> [INST] … [/INST] …</s>` |
 | `deepseek` | DeepSeek-V2 | `User:` / `Assistant:` con CRLF |
 | `glmchat` | GLM-4.5 | `[gMASK]<sop>` y turnos `<|papel|>` |
+| `deepseek4` | DeepSeek-V4 | `<｜User｜>` / `<｜Assistant｜>` con `<think>` |
 
 La plantilla se deduce de la arquitectura del fichero (`aluna_api::plantilla_de`) y se puede fijar
 a mano con `--plantilla`.
