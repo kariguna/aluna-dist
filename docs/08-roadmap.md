@@ -182,11 +182,12 @@ el 13,2 % del tiempo. No es la palanca.
 
 ### 2.6 Distribución
 
-**Estado (20/12/2026): el paquete de la 1.0 está publicado; quedan la ficha del sitio y la firma
-pospuesta.** El ZIP (`aluna-1.0.0-win-x64.zip`) lleva su `sha256` y CRT estática, y la release
+**Estado (20/12/2026): el paquete de la 1.0 está publicado y la ficha de kariguna.com enlaza la
+descarga con su huella; queda la firma pospuesta.** El ZIP (`aluna-1.0.0-win-x64.zip`) lleva su `sha256` y CRT estática, y la release
 `v1.0.0` de `aluna-dist` es pública con su manifiesto de actualización: `aluna --version` lo lee
 (dos segundos como mucho, sin token) y dice si hay una versión nueva. La actualización desde la
-`rc2` está probada en un entorno aislado. La ficha de kariguna.com todavía no enlaza la descarga.
+`rc2` está probada en un entorno aislado. La ficha de kariguna.com enlaza la release, el paquete y
+su `sha256`.
 La **firma de código** queda pospuesta (no es necesaria ahora) y la actualización automática también.
 
 - **Instalador** (Inno Setup, por usuario, sin UAC) cuando haga falta. Hoy el ZIP es deliberado: el
@@ -218,8 +219,9 @@ con sus tests y su paridad, y se cierra con su acta. El orden es de dependencia,
 
 **Estado (20/12/2026):** la última publicada es la **`1.0.0`** (primera versión estable, sin firma
 de código). O2, O3 y O4 están cerrados con acta; O1 queda en parte (OLMoE 18,8 ms/paso frente a 18 y
-20b 2,07-2,17× frente a 2×), O5 tiene el paquete y el manifiesto hechos pero no la firma ni el
-enlace en la ficha, y O6 sigue abierto: la 1.0.0 se publicó con esas deudas declaradas.
+20b 2,07-2,17× frente a 2×), O5 tiene el paquete, el manifiesto, el repositorio público y el
+enlace en la ficha hechos, pero no la firma, y O6 sigue abierto: la 1.0.0 se publicó con esas deudas
+declaradas.
 
 | Release | Qué entra | Se cierra cuando |
 |---|---|---|
@@ -258,8 +260,8 @@ siguiente: si un frente no cierra su criterio, la release sale sin él y el crit
 
 No es una promesa de fechas; es el criterio. **Estado (20/12/2026, con la 1.0.0 publicada):** O2,
 O3 y O4 cerrados; O1 en parte (OLMoE 18,8 ms/paso frente a 18 y 20b 2,07-2,17× frente a 2×); O5 con
-el paquete, el manifiesto y la actualización desde la rc2 hechos, **sin firma de código por decisión
-del 20/12/2026** y con la ficha del sitio pendiente de enlazar; O6 abierto. La 1.0.0 se publicó con
+el paquete, el manifiesto, la actualización desde la rc2 y el enlace en la ficha hechos, **sin
+firma de código por decisión del 20/12/2026**; O6 abierto. La 1.0.0 se publicó con
 estas deudas declaradas en sus notas y en el acta.
 
 1. **Rendimiento**: ≤2× llama.cpp en CPU en los modelos que caben en RAM, y una mejora medida en los
@@ -272,8 +274,7 @@ estas deudas declaradas en sus notas y en el acta.
    resultado a la vista y presupuesto medido — **hecho** (19/12/2026); las fases siguientes siguen
    en 2.4.
 4. **Un paquete y una actualización que no dé miedo** — hecho en la 1.0.0: ZIP con su manifiesto,
-   canal público y actualización desde la rc2 probada; **la firma de código queda pospuesta** y la
-   ficha que enlaza la descarga, pendiente.
+   canal público y actualización desde la rc2 probada; **la firma de código queda pospuesta**.
 5. **Una prueba con usuarios reales** que no sepan del tema, con los arreglos hechos — pendiente.
 6. **Cero regresiones** en los ocho ids dorados y en las pruebas de perplejidad.
 

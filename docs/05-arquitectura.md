@@ -244,7 +244,7 @@ En el repositorio de desarrollo:
 
 | Instrumento | Qué fija |
 |---|---|
-| `cargo test --workspace` | **503 pruebas, 32 de ellas pesadas.** Tipos, descuantización bloque a bloque, índice, protocolo, rutas HTTP, plantillas y capas |
+| `cargo test --workspace` | **574 pruebas, 38 de ellas pesadas.** Tipos, descuantización bloque a bloque, índice, protocolo, rutas HTTP, plantillas y capas |
 | Pruebas `#[ignore]` | Las pesadas: prefill agrupado contra token a token, perplejidad, comparaciones de familia. Se corren a mano en release |
 | El oráculo (`aluna-oraculo`) | Descuantizar y comparar con el valor original; si pasa de medio paso, fallo |
 | El testigo | llama.cpp con el mismo fichero y los mismos ids: mismos tokens o la misma perplejidad (la diferencia es del arnés) |

@@ -113,7 +113,7 @@ documentos y ficheros de más de un gigabyte.
 
 ```bash
 cargo build --release
-cargo test --workspace                    # 503 pruebas (32 pesadas, con --ignored)
+cargo test --workspace                    # 574 pruebas (38 pesadas, con --ignored)
 cargo test --release -p aluna-motor -- --ignored prefill_agrupado
 cargo fmt --check -p aluna-motor
 ```
